@@ -231,9 +231,9 @@ export function NaughtyLeaderboard({
                       className={cn(
                         "flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-mono text-sm font-bold tabular-nums",
                         rank === 1 && sortBy === "naughty"
-                          ? "border-cranberry-lip bg-cranberry text-surface"
+                          ? "border-cranberry-lip bg-cranberry text-on-accent"
                           : rank === 1 && sortBy === "nice"
-                            ? "border-emerald-lip bg-emerald text-surface"
+                            ? "border-emerald-lip bg-emerald text-on-accent"
                             : "border-stone-border bg-sand text-ink"
                       )}
                     >
@@ -257,7 +257,7 @@ export function NaughtyLeaderboard({
                           {entry.display_name}
                         </h3>
                         {isMe && (
-                          <span className="rounded-lg border border-marigold-lip bg-marigold px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-ink">
+                          <span className="rounded-lg border border-marigold-lip bg-marigold px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-on-marigold">
                             YOU
                           </span>
                         )}
@@ -271,7 +271,7 @@ export function NaughtyLeaderboard({
                             entry.verdict.tone === "coral" &&
                               "border-coral bg-coral-soft text-ink",
                             entry.verdict.tone === "ink" &&
-                              "border-ink bg-ink text-paper"
+                              "border-cranberry-lip bg-cranberry text-on-accent"
                           )}
                         >
                           {entry.verdict.emoji} {entry.verdict.title}

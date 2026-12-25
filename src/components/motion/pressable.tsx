@@ -16,15 +16,16 @@ const pressableVariants = cva(
     variants: {
       variant: {
         emerald:
-          "bg-emerald text-surface border-emerald-lip hover:brightness-[1.03]",
+          "bg-emerald text-on-accent border-emerald-lip hover:brightness-[1.06]",
         marigold:
-          "bg-marigold text-ink border-marigold-lip hover:brightness-[1.03]",
-        coral: "bg-coral text-surface border-coral-lip hover:brightness-[1.03]",
+          "bg-marigold text-on-marigold border-marigold-lip hover:brightness-[1.05]",
+        coral:
+          "bg-coral text-on-accent border-coral-lip hover:brightness-[1.06]",
         cranberry:
-          "bg-cranberry text-surface border-cranberry-lip hover:brightness-[1.04]",
+          "bg-cranberry text-on-accent border-cranberry-lip hover:brightness-[1.08]",
         paper:
-          "bg-surface text-ink border-stone-border hover:bg-sand/60",
-        ink: "bg-ink text-paper border-black/60 hover:bg-ink/90",
+          "bg-surface text-ink border-stone-border hover:bg-sand/85",
+        ink: "bg-ink text-on-marigold border-stone-border hover:brightness-95",
       },
       size: {
         sm: "h-9 px-3.5 text-sm rounded-xl",

@@ -5,6 +5,7 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import { MotionProvider } from "@/components/motion/motion-provider";
+import { Snowfall } from "@/components/snowfall";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#FAF7F2",
+  themeColor: "#11151C",
 };
 
 export const metadata: Metadata = {
@@ -49,7 +50,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${bricolage.variable} ${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col overflow-x-clip bg-paper text-ink">
+      <body className="min-h-full flex flex-col overflow-x-clip bg-drafting-paper text-ink">
+        <Snowfall />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

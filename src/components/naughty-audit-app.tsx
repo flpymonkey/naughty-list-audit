@@ -461,9 +461,9 @@ export function NaughtyAuditApp() {
   const currentQuestion = AUDIT_QUESTIONS[questionIdx];
 
   return (
-    <div className="min-h-full flex flex-col bg-drafting-paper">
+    <div className="relative z-20 min-h-full flex flex-col">
       {/* Compact Sticky App Header */}
-      <header className="sticky top-0 z-40 border-b-2 border-stone-border bg-paper/92 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b-2 border-stone-border bg-paper/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 px-4 sm:px-6">
           <button
             type="button"
@@ -561,13 +561,14 @@ export function NaughtyAuditApp() {
                           if (e.key === "Enter") applyRoomChange();
                         }}
                         placeholder="XMAS26"
-                        className="h-10 flex-1 rounded-xl border-2 border-stone-border bg-paper px-3 font-mono text-sm font-bold uppercase tracking-wider text-ink focus:border-ink focus:outline-none"
+                        className="h-10 min-w-0 flex-1 rounded-xl border-2 border-stone-border bg-paper px-3 font-mono text-sm font-bold uppercase tracking-wider text-ink focus:border-ink focus:outline-none"
                       />
                       <Pressable
                         variant="paper"
                         size="sm"
                         sound={soundOn}
                         onClick={applyRoomChange}
+                        className="shrink-0 whitespace-nowrap"
                       >
                         Set Room
                       </Pressable>
@@ -791,7 +792,7 @@ export function NaughtyAuditApp() {
                               animate={{ scale: 1 }}
                               transition={SPRINGS.bouncy}
                               className={cn(
-                                "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-surface",
+                                "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-on-accent",
                                 isSpicy
                                   ? "bg-cranberry"
                                   : isAngel
@@ -964,7 +965,7 @@ export function NaughtyAuditApp() {
                           myRanks.verdict.tone === "coral" &&
                             "border-coral-lip bg-coral-soft text-ink",
                           myRanks.verdict.tone === "ink" &&
-                            "border-cranberry-lip bg-cranberry text-surface"
+                            "border-cranberry-lip bg-cranberry text-on-accent"
                         )}
                       >
                         {myRanks.verdict.stamp}

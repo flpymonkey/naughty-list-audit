@@ -1,28 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --paper: oklch(0.978 0.008 82);
-  --surface: oklch(0.996 0.003 85);
-  --sand: oklch(0.946 0.014 80);
-  --stone-border: oklch(0.878 0.014 78);
-  --ink: oklch(0.215 0.012 52);
-  --ink-muted: oklch(0.495 0.014 60);
+  /* Cozy midnight winter-night dark theme */
+  --paper: oklch(0.165 0.015 242);
+  --surface: oklch(0.215 0.016 244);
+  --sand: oklch(0.268 0.017 244);
+  --stone-border: oklch(0.355 0.019 244);
+  --ink: oklch(0.96 0.008 82);
+  --ink-muted: oklch(0.74 0.014 242);
 
-  --emerald: oklch(0.61 0.165 152);
-  --emerald-lip: oklch(0.48 0.145 152);
-  --emerald-soft: oklch(0.94 0.045 152);
+  /* Explicit contrast foreground tokens */
+  --on-accent: oklch(0.985 0.004 85);
+  --on-marigold: oklch(0.18 0.015 55);
 
-  --marigold: oklch(0.79 0.16 76);
-  --marigold-lip: oklch(0.65 0.15 68);
-  --marigold-soft: oklch(0.955 0.05 82);
+  --emerald: oklch(0.62 0.17 152);
+  --emerald-lip: oklch(0.46 0.14 152);
+  --emerald-soft: oklch(0.265 0.055 152);
+
+  --marigold: oklch(0.80 0.16 78);
+  --marigold-lip: oklch(0.64 0.145 70);
+  --marigold-soft: oklch(0.285 0.055 78);
 
   --coral: oklch(0.66 0.18 35);
-  --coral-lip: oklch(0.53 0.17 33);
-  --coral-soft: oklch(0.95 0.04 35);
+  --coral-lip: oklch(0.51 0.16 33);
+  --coral-soft: oklch(0.275 0.065 35);
 
-  --cranberry: oklch(0.57 0.21 24);
-  --cranberry-lip: oklch(0.44 0.18 22);
-  --cranberry-soft: oklch(0.945 0.038 22);
+  --cranberry: oklch(0.58 0.21 24);
+  --cranberry-lip: oklch(0.43 0.18 22);
+  --cranberry-soft: oklch(0.275 0.075 24);
 }
 
 @theme inline {
@@ -32,6 +37,8 @@
   --color-stone-border: var(--stone-border);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-on-accent: var(--on-accent);
+  --color-on-marigold: var(--on-marigold);
 
   --color-emerald: var(--emerald);
   --color-emerald-lip: var(--emerald-lip);
@@ -58,6 +65,7 @@
   html {
     background-color: var(--paper);
     color: var(--ink);
+    color-scheme: dark;
     scroll-behavior: smooth;
   }
 
@@ -69,15 +77,57 @@
   }
 
   ::selection {
-    background-color: var(--marigold-soft);
+    background-color: var(--cranberry-soft);
     color: var(--ink);
   }
 }
 
 .bg-drafting-paper {
-  background-image: radial-gradient(
-    color-mix(in oklch, var(--ink) 9%, transparent) 1px,
-    transparent 1px
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(
+      circle at 50% -10%,
+      oklch(0.25 0.03 245 / 0.55),
+      transparent 60%
+    ),
+    radial-gradient(
+      color-mix(in oklch, var(--ink) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 26px 26px;
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 18px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 18px) * -0.4), 112vh, 0);
+  }
+}
+
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 253, 248, 0.95) 0%,
+    rgba(230, 240, 255, 0.45) 65%,
+    transparent 100%
   );
-  background-size: 22px 22px;
+  will-change: transform;
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    transform: translate3d(0, var(--snow-rest-y, 30vh), 0);
+  }
 }

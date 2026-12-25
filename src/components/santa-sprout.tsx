@@ -75,7 +75,7 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4 }}
             transition={SPRINGS.snappy}
-            className="pointer-events-none absolute -right-2 -top-2 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-cranberry-lip bg-cranberry text-xs font-bold text-surface"
+            className="pointer-events-none absolute -right-2 -top-2 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-cranberry-lip bg-cranberry text-xs font-bold text-on-accent"
           >
             !
           </motion.span>
@@ -104,7 +104,7 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
           <path
             d="M28 32 C34 10, 62 6, 78 22 C70 24, 66 28, 68 32 Z"
             fill="var(--cranberry)"
-            stroke="var(--ink)"
+            stroke="#1C1917"
             strokeWidth="3.2"
             strokeLinejoin="round"
           />
@@ -115,8 +115,8 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
             width="50"
             height="10"
             rx="5"
-            fill="var(--surface)"
-            stroke="var(--ink)"
+            fill="#FAF7F2"
+            stroke="#1C1917"
             strokeWidth="3"
           />
           {/* Bouncy white pom-pom */}
@@ -124,27 +124,27 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
             cx="81"
             cy="22"
             r="6.5"
-            fill="var(--surface)"
-            stroke="var(--ink)"
+            fill="#FAF7F2"
+            stroke="#1C1917"
             strokeWidth="3"
           />
         </motion.g>
 
-        {/* Warm pebble body */}
+        {/* Snowy marshmallow pebble body */}
         <rect
           x="20"
           y="34"
           width="60"
           height="54"
           rx="24"
-          fill="var(--surface)"
-          stroke="var(--ink)"
+          fill="#FAF7F2"
+          stroke="#1C1917"
           strokeWidth="3.5"
         />
 
         {/* Rosy cheeks */}
-        <circle cx="33" cy="64" r="4.8" fill="var(--coral-soft)" />
-        <circle cx="67" cy="64" r="4.8" fill="var(--coral-soft)" />
+        <circle cx="33" cy="64" r="4.8" fill="#F8C4B4" />
+        <circle cx="67" cy="64" r="4.8" fill="#F8C4B4" />
 
         {/* Eyes */}
         {mood === "celebrate" ? (
@@ -152,14 +152,14 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
             <path
               d="M34 56 Q39 50 44 56"
               fill="none"
-              stroke="var(--ink)"
+              stroke="#1C1917"
               strokeWidth="3.5"
               strokeLinecap="round"
             />
             <path
               d="M56 56 Q61 50 66 56"
               fill="none"
-              stroke="var(--ink)"
+              stroke="#1C1917"
               strokeWidth="3.5"
               strokeLinecap="round"
             />
@@ -170,7 +170,7 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
               cx={mood === "thinking" ? 41 : 39}
               cy={mood === "thinking" ? 54 : 56}
               r={mood === "oops" ? 4.8 : 4}
-              fill="var(--ink)"
+              fill="#1C1917"
               animate={{ scaleY: [1, 1, 0.15, 1] }}
               transition={{
                 duration: 3.4,
@@ -182,7 +182,7 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
               cx={mood === "thinking" ? 63 : 61}
               cy={mood === "thinking" ? 54 : 56}
               r={mood === "oops" ? 4.8 : 4}
-              fill="var(--ink)"
+              fill="#1C1917"
               animate={{ scaleY: [1, 1, 0.15, 1] }}
               transition={{
                 duration: 3.4,
@@ -194,7 +194,7 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
             {mood === "thinking" && (
               <path
                 d="M56 47 L67 45"
-                stroke="var(--ink)"
+                stroke="#1C1917"
                 strokeWidth="3"
                 strokeLinecap="round"
               />
@@ -206,8 +206,8 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
         {mood === "celebrate" && (
           <path
             d="M42 66 Q50 76 58 66"
-            fill="var(--emerald-soft)"
-            stroke="var(--ink)"
+            fill="#C7F0D8"
+            stroke="#1C1917"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
@@ -216,7 +216,7 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
           <path
             d="M44 67 Q50 72 56 67"
             fill="none"
-            stroke="var(--ink)"
+            stroke="#1C1917"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
@@ -225,7 +225,7 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
           <path
             d="M44 69 L56 67"
             fill="none"
-            stroke="var(--ink)"
+            stroke="#1C1917"
             strokeWidth="3.2"
             strokeLinecap="round"
           />
@@ -236,8 +236,8 @@ export function SantaSprout({ mood, className }: SantaSproutProps) {
             cy="70"
             rx="5.5"
             ry="6.5"
-            fill="var(--cranberry-soft)"
-            stroke="var(--ink)"
+            fill="#F4C7C3"
+            stroke="#1C1917"
             strokeWidth="3.2"
           />
         )}
