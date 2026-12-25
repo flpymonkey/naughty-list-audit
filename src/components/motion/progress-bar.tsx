@@ -8,7 +8,7 @@ interface TactileProgressBarProps {
   /** Progress ratio between 0 and 1. */
   progress: number;
   label?: string;
-  tone?: "emerald" | "marigold" | "coral";
+  tone?: "emerald" | "marigold" | "coral" | "cranberry";
   className?: string;
 }
 
@@ -16,6 +16,7 @@ const toneClasses = {
   emerald: "bg-emerald",
   marigold: "bg-marigold",
   coral: "bg-coral",
+  cranberry: "bg-cranberry",
 };
 
 export function TactileProgressBar({

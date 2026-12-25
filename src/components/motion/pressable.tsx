@@ -20,6 +20,8 @@ const pressableVariants = cva(
         marigold:
           "bg-marigold text-ink border-marigold-lip hover:brightness-[1.03]",
         coral: "bg-coral text-surface border-coral-lip hover:brightness-[1.03]",
+        cranberry:
+          "bg-cranberry text-surface border-cranberry-lip hover:brightness-[1.04]",
         paper:
           "bg-surface text-ink border-stone-border hover:bg-sand/60",
         ink: "bg-ink text-paper border-black/60 hover:bg-ink/90",

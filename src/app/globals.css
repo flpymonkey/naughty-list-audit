@@ -8,8 +8,8 @@
   --ink: oklch(0.215 0.012 52);
   --ink-muted: oklch(0.495 0.014 60);
 
-  --emerald: oklch(0.64 0.175 152);
-  --emerald-lip: oklch(0.51 0.15 152);
+  --emerald: oklch(0.61 0.165 152);
+  --emerald-lip: oklch(0.48 0.145 152);
   --emerald-soft: oklch(0.94 0.045 152);
 
   --marigold: oklch(0.79 0.16 76);
@@ -19,6 +19,10 @@
   --coral: oklch(0.66 0.18 35);
   --coral-lip: oklch(0.53 0.17 33);
   --coral-soft: oklch(0.95 0.04 35);
+
+  --cranberry: oklch(0.57 0.21 24);
+  --cranberry-lip: oklch(0.44 0.18 22);
+  --cranberry-soft: oklch(0.945 0.038 22);
 }
 
 @theme inline {
@@ -40,6 +44,10 @@
   --color-coral: var(--coral);
   --color-coral-lip: var(--coral-lip);
   --color-coral-soft: var(--coral-soft);
+
+  --color-cranberry: var(--cranberry);
+  --color-cranberry-lip: var(--cranberry-lip);
+  --color-cranberry-soft: var(--cranberry-soft);
 
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -68,7 +76,7 @@
 
 .bg-drafting-paper {
   background-image: radial-gradient(
-    color-mix(in oklch, var(--ink) 10%, transparent) 1px,
+    color-mix(in oklch, var(--ink) 9%, transparent) 1px,
     transparent 1px
   );
   background-size: 22px 22px;
