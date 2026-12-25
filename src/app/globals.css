@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --paper: oklch(0.978 0.008 82);
+  --surface: oklch(0.996 0.003 85);
+  --sand: oklch(0.946 0.014 80);
+  --stone-border: oklch(0.878 0.014 78);
+  --ink: oklch(0.215 0.012 52);
+  --ink-muted: oklch(0.495 0.014 60);
+
+  --emerald: oklch(0.64 0.175 152);
+  --emerald-lip: oklch(0.51 0.15 152);
+  --emerald-soft: oklch(0.94 0.045 152);
+
+  --marigold: oklch(0.79 0.16 76);
+  --marigold-lip: oklch(0.65 0.15 68);
+  --marigold-soft: oklch(0.955 0.05 82);
+
+  --coral: oklch(0.66 0.18 35);
+  --coral-lip: oklch(0.53 0.17 33);
+  --coral-soft: oklch(0.95 0.04 35);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sand: var(--sand);
+  --color-stone-border: var(--stone-border);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-emerald: var(--emerald);
+  --color-emerald-lip: var(--emerald-lip);
+  --color-emerald-soft: var(--emerald-soft);
+
+  --color-marigold: var(--marigold);
+  --color-marigold-lip: var(--marigold-lip);
+  --color-marigold-soft: var(--marigold-soft);
+
+  --color-coral: var(--coral);
+  --color-coral-lip: var(--coral-lip);
+  --color-coral-soft: var(--coral-soft);
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--marigold-soft);
+    color: var(--ink);
+  }
+}
+
+.bg-drafting-paper {
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--ink) 10%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
