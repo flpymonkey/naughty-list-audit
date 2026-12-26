@@ -181,12 +181,12 @@ export function VerdictStampSvg({
         </text>
         <text
           x="140"
-          y="55"
+          y="54"
           textAnchor="middle"
           fill="currentColor"
           className="font-display font-bold"
-          fontSize="21"
-          letterSpacing="1"
+          fontSize="18.5"
+          letterSpacing="0.8"
         >
           {stamp}
         </text>

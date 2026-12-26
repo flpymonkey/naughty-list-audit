@@ -350,9 +350,9 @@ export function getVerdict(score: number): VerdictInfo {
   if (score <= 22) {
     return {
       key: "angel",
-      title: "Suspiciously Clean",
-      stamp: "CLEARED NICE",
-      subtitle: "Either you behaved all year or you lied under oath on items 1 through 8.",
+      title: "Suspiciously Innocent",
+      stamp: "CERTIFIED NICE",
+      subtitle: "Either you're an actual angel or you lied through your teeth on this audit.",
       tone: "emerald",
       emoji: "😇",
     };
@@ -360,9 +360,9 @@ export function getVerdict(score: number): VerdictInfo {
   if (score <= 52) {
     return {
       key: "chaotic-elf",
-      title: "Minor Offender",
-      stamp: "WATCH LIST",
-      subtitle: "Mostly harmless before 11 PM. Baggage still goes through the second scanner.",
+      title: "Chaotic Good Elf",
+      stamp: "CHAOTIC GOOD",
+      subtitle: "Fun at parties, slightly messy after two drinks, still gets decent presents.",
       tone: "marigold",
       emoji: "🧝",
     };
@@ -370,18 +370,18 @@ export function getVerdict(score: number): VerdictInfo {
   if (score <= 78) {
     return {
       key: "hr-reindeer",
-      title: "Secondary Inspection",
+      title: "HR-Violation Reindeer",
       stamp: "NAUGHTY LIST",
-      subtitle: "You are why the holiday party switched to two paper drink tickets.",
+      subtitle: "You are the reason the holiday party had a 'drink ticket' limit this year.",
       tone: "coral",
       emoji: "🦌",
     };
   }
   return {
     key: "coal-mine",
-    title: "Baggage Confiscated",
-    stamp: "COAL MINE",
-    subtitle: "The desk clerk did not finish reading your form. Your file went straight to coal.",
+    title: "Straight to the Coal Mine",
+    stamp: "CERTIFIED MENACE",
+    subtitle: "Santa didn't even open your file — he forwarded it straight to legal.",
     tone: "ink",
     emoji: "🔥",
   };
