@@ -66,6 +66,15 @@ export function CustomsSealSvg({
         strokeWidth="1.8"
         d="M25.331,89.814 L34.169,90.131 L43.192,89.603 L51.272,90.296 L59.904,89.973 L68.359,90.06 L77.351,90.527 L85.358,89.888 L93.997,89.694"
       />
+      {/* Subtle Christmas snowflake stamp marks flanking the Terminal 12 header */}
+      <g stroke="var(--cranberry)" strokeWidth="1.5" strokeLinecap="square">
+        <line x1="25" y1="36.5" x2="25" y2="41.5" />
+        <line x1="22.8" y1="37.8" x2="27.2" y2="40.2" />
+        <line x1="27.2" y1="37.8" x2="22.8" y2="40.2" />
+        <line x1="95" y1="36.5" x2="95" y2="41.5" />
+        <line x1="92.8" y1="37.8" x2="97.2" y2="40.2" />
+        <line x1="97.2" y1="37.8" x2="92.8" y2="40.2" />
+      </g>
       {/* Functional metadata kept crisp (data-rough="off") */}
       <g data-rough="off" className="font-mono font-bold">
         <text
@@ -193,6 +202,60 @@ export function VerdictStampSvg({
           {sublabel}
         </text>
       </g>
+    </svg>
+  );
+}
+
+/** Crisp woodblock 6-point snowflake stamp accent */
+export function SnowflakeStampSvg({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={cn("h-3.5 w-3.5 shrink-0", className)}
+    >
+      <g stroke="currentColor" strokeWidth="2.1" strokeLinecap="square">
+        <line x1="12" y1="2.5" x2="12" y2="21.5" />
+        <line x1="3.8" y1="7.2" x2="20.2" y2="16.8" />
+        <line x1="20.2" y1="7.2" x2="3.8" y2="16.8" />
+        <path d="M9.6 5.2 L12 7.4 L14.4 5.2" />
+        <path d="M9.6 18.8 L12 16.6 L14.4 18.8" />
+        <path d="M5.2 10.6 L7.8 9.6 L7.2 7" />
+        <path d="M18.8 13.4 L16.2 14.4 L16.8 17" />
+        <path d="M18.8 10.6 L16.2 9.6 L16.8 7" />
+        <path d="M5.2 13.4 L7.8 14.4 L7.2 17" />
+      </g>
+    </svg>
+  );
+}
+
+/** Hand-cut screen-printed snow-drift ledge resting on the top corners of the customs tag */
+export function SnowCapLedgeSvg({
+  side,
+  className,
+}: {
+  side: "left" | "right";
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 118 22"
+      fill="none"
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none select-none",
+        side === "right" && "-scale-x-100",
+        className
+      )}
+    >
+      <path
+        d="M3,14.5 C5,7.2 12.5,3.5 22,4 C30.5,4.4 35.5,7.8 43.5,7.2 C52,6.6 58,2.6 69,3.5 C80,4.4 85,9.5 94.5,10.2 C102.5,10.8 109.5,11.6 114.5,15.5 C106,15.8 98.5,15.6 90,16.2 C82.5,16.8 78.5,19.2 72.5,18.8 C66.5,18.4 64.5,15.4 57.5,15.4 C49.5,15.4 45.5,19.4 38,19.2 C30.5,19 28.5,15.6 20.5,15.8 C13.5,16 7.5,17.2 3,14.5 Z"
+        fill="var(--surface)"
+        stroke="var(--ink)"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

@@ -123,28 +123,57 @@
   background-size: 6px 6px;
 }
 
-@keyframes fleck-drift {
+@keyframes snow-fall {
   0% {
     transform: translate3d(0, -6vh, 0);
   }
+  50% {
+    transform: translate3d(var(--flake-sway, 12px), 50vh, 0);
+  }
   100% {
-    transform: translate3d(var(--fleck-drift, 10px), 106vh, 0);
+    transform: translate3d(calc(var(--flake-sway, 12px) * -0.4), 106vh, 0);
   }
 }
 
-.ink-fleck {
+@keyframes snow-crystal-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--flake-sway, 14px), 50vh, 0) rotate(95deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--flake-sway, 14px) * -0.5), 108vh, 0) rotate(190deg);
+  }
+}
+
+.snow-dot {
   position: absolute;
   top: 0;
-  background-color: color-mix(in oklch, var(--ink) 22%, transparent);
+  border-radius: 9999px;
+  background-color: var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 26%, transparent);
   will-change: transform;
-  animation-name: fleck-drift;
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.snow-crystal {
+  position: absolute;
+  top: 0;
+  color: var(--surface);
+  filter: drop-shadow(0 1px 0 color-mix(in oklch, var(--ink) 32%, transparent));
+  will-change: transform;
+  animation-name: snow-crystal-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ink-fleck {
+  .snow-dot,
+  .snow-crystal {
     animation: none;
-    transform: translate3d(0, var(--fleck-rest-y, 30vh), 0);
+    transform: translate3d(0, var(--flake-rest-y, 30vh), 0);
   }
 }

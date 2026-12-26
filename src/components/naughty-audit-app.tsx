@@ -30,7 +30,12 @@ import type { AuditEntryRow } from "@/types/database.types";
 import { Pressable } from "./motion/pressable";
 import { TactileProgressBar } from "./motion/progress-bar";
 import { NaughtyLeaderboard } from "./naughty-leaderboard";
-import { CustomsSealSvg, VerdictStampSvg } from "./rough-stamps";
+import {
+  CustomsSealSvg,
+  SnowCapLedgeSvg,
+  SnowflakeStampSvg,
+  VerdictStampSvg,
+} from "./rough-stamps";
 import { SantaSprout, type SantaMood } from "./santa-sprout";
 
 type Stage = "intro" | "quiz" | "confess" | "verdict" | "leaderboard";
@@ -462,17 +467,28 @@ export function NaughtyAuditApp() {
         the entire app lives inside one monumental screen-printed customs tag.
       */}
       <main className="mx-auto w-full max-w-4xl flex-1">
-        <div className="border-[3px] border-ink bg-surface docket-shadow">
+        <div className="relative border-[3px] border-ink bg-surface docket-shadow">
+          {/* Hand-cut screen-print snow drifts resting on the top edges of the docket */}
+          <SnowCapLedgeSvg
+            side="left"
+            className="absolute -top-[11px] left-3 z-20 h-[18px] w-[96px] sm:left-5 sm:h-[20px] sm:w-[112px]"
+          />
+          <SnowCapLedgeSvg
+            side="right"
+            className="absolute -top-[11px] right-3 z-20 hidden h-[18px] w-[92px] sm:block sm:right-6 sm:h-[20px] sm:w-[106px]"
+          />
+
           {/* TOP BAGGAGE-TAG STUB + INSPECTION BAR */}
           <header className="relative border-b-2 border-ink bg-ink text-on-accent">
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
               <button
                 type="button"
                 onClick={() => setStage("intro")}
-                className="inline-flex min-w-0 items-center gap-2.5 text-left font-mono text-xs font-bold uppercase tracking-widest text-on-accent cursor-pointer"
+                className="inline-flex min-w-0 items-center gap-2 text-left font-mono text-xs font-bold uppercase tracking-widest text-on-accent cursor-pointer"
               >
                 <span className="inline-block h-3 w-3 shrink-0 bg-cranberry" />
-                <span className="truncate">TERMINAL 12 // FORM 26-N</span>
+                <SnowflakeStampSvg className="h-3.5 w-3.5 text-surface/90" />
+                <span className="truncate">NORTH POLE // TERM 12</span>
               </button>
 
               {/* Center punched baggage-tag lanyard eyelet on desktop */}
@@ -541,9 +557,10 @@ export function NaughtyAuditApp() {
                 <div className="grid border-b-2 border-ink md:grid-cols-12">
                   <div className="min-w-0 p-5 sm:p-7 md:col-span-9 md:border-r-2 md:border-ink">
                     <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-cranberry">
-                      <span>AFTER-HOURS CUSTOMS DESK</span>
+                      <SnowflakeStampSvg className="h-3.5 w-3.5 text-cranberry" />
+                      <span>NORTH POLE CUSTOMS DESK</span>
                       <span aria-hidden="true">·</span>
-                      <span className="text-ink-muted">02:14 AM SHIFT</span>
+                      <span className="text-ink-muted">DEC 25 · 02:14 AM</span>
                       <span aria-hidden="true">·</span>
                       <span className="text-ink-muted">NO LOGIN</span>
                     </div>
