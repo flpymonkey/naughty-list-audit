@@ -1,33 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  /* Cozy midnight winter-night dark theme */
-  --paper: oklch(0.165 0.015 242);
-  --surface: oklch(0.215 0.016 244);
-  --sand: oklch(0.268 0.017 244);
-  --stone-border: oklch(0.355 0.019 244);
-  --ink: oklch(0.96 0.008 82);
-  --ink-muted: oklch(0.74 0.014 242);
+  /* Anti-Algorithm Screen-Print Customs Docket — Colors of Food */
+  --paper: oklch(0.892 0.088 92);          /* Butter-yolk baggage-tag stock */
+  --surface: oklch(0.974 0.017 92);        /* Unbleached rice-paper docket sheet */
+  --sand: oklch(0.922 0.044 90);           /* Toasted-sesame / custard well */
+  --stone-border: oklch(0.24 0.018 45);    /* Dark-roast espresso ink rule */
+  --ink: oklch(0.185 0.016 42);            /* Burnt-espresso press ink */
+  --ink-muted: oklch(0.415 0.022 48);      /* Roasted-walnut secondary ink */
 
   /* Explicit contrast foreground tokens */
-  --on-accent: oklch(0.985 0.004 85);
-  --on-marigold: oklch(0.18 0.015 55);
+  --on-accent: oklch(0.985 0.008 92);
+  --on-marigold: oklch(0.185 0.016 42);
 
-  --emerald: oklch(0.62 0.17 152);
-  --emerald-lip: oklch(0.46 0.14 152);
-  --emerald-soft: oklch(0.265 0.055 152);
+  /* Pistachio-herb clearance ink */
+  --emerald: oklch(0.51 0.135 152);
+  --emerald-lip: oklch(0.35 0.095 152);
+  --emerald-soft: oklch(0.915 0.048 152);
 
-  --marigold: oklch(0.80 0.16 78);
-  --marigold-lip: oklch(0.64 0.145 70);
-  --marigold-soft: oklch(0.285 0.055 78);
+  /* Saffron-mustard seal */
+  --marigold: oklch(0.81 0.145 84);
+  --marigold-lip: oklch(0.59 0.125 76);
+  --marigold-soft: oklch(0.94 0.068 88);
 
-  --coral: oklch(0.66 0.18 35);
-  --coral-lip: oklch(0.51 0.16 33);
-  --coral-soft: oklch(0.275 0.065 35);
+  /* Persimmon-marmalade warning */
+  --coral: oklch(0.60 0.175 44);
+  --coral-lip: oklch(0.43 0.135 40);
+  --coral-soft: oklch(0.925 0.052 46);
 
-  --cranberry: oklch(0.58 0.21 24);
-  --cranberry-lip: oklch(0.43 0.18 22);
-  --cranberry-soft: oklch(0.275 0.075 24);
+  /* Chili-oil / pomegranate stamp red */
+  --cranberry: oklch(0.51 0.195 26);
+  --cranberry-lip: oklch(0.35 0.135 26);
+  --cranberry-soft: oklch(0.915 0.056 30);
 }
 
 @theme inline {
@@ -56,7 +60,7 @@
   --color-cranberry-lip: var(--cranberry-lip);
   --color-cranberry-soft: var(--cranberry-soft);
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-stencil), ui-serif, Georgia, serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
@@ -65,7 +69,7 @@
   html {
     background-color: var(--paper);
     color: var(--ink);
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
   }
 
@@ -77,57 +81,70 @@
   }
 
   ::selection {
-    background-color: var(--cranberry-soft);
-    color: var(--ink);
+    background-color: var(--cranberry);
+    color: var(--on-accent);
   }
 }
 
+/* Butter-yolk screen-printed customs stock with subtle halftone dot grain */
 .bg-drafting-paper {
   background-color: var(--paper);
   background-image:
     radial-gradient(
-      circle at 50% -10%,
-      oklch(0.25 0.03 245 / 0.55),
-      transparent 60%
-    ),
-    radial-gradient(
-      color-mix(in oklch, var(--ink) 7%, transparent) 1px,
+      color-mix(in oklch, var(--ink) 11%, transparent) 1px,
       transparent 1px
     );
-  background-size: 100% 100%, 26px 26px;
+  background-size: 16px 16px;
 }
 
-@keyframes snow-fall {
+/* Monumental single-shape customs docket shadow & tear perforation */
+.docket-shadow {
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.docket-shadow-sm {
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.docket-tear {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--ink) 0 8px,
+    transparent 8px 15px
+  );
+  height: 2px;
+}
+
+.halftone-strip {
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--ink) 20%, transparent) 1.25px,
+    transparent 1.25px
+  );
+  background-size: 6px 6px;
+}
+
+@keyframes fleck-drift {
   0% {
-    transform: translate3d(0, -10vh, 0);
-  }
-  50% {
-    transform: translate3d(var(--snow-drift, 18px), 52vh, 0);
+    transform: translate3d(0, -6vh, 0);
   }
   100% {
-    transform: translate3d(calc(var(--snow-drift, 18px) * -0.4), 112vh, 0);
+    transform: translate3d(var(--fleck-drift, 10px), 106vh, 0);
   }
 }
 
-.snowflake {
+.ink-fleck {
   position: absolute;
   top: 0;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle,
-    rgba(255, 253, 248, 0.95) 0%,
-    rgba(230, 240, 255, 0.45) 65%,
-    transparent 100%
-  );
+  background-color: color-mix(in oklch, var(--ink) 22%, transparent);
   will-change: transform;
-  animation-name: snow-fall;
+  animation-name: fleck-drift;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .snowflake {
+  .ink-fleck {
     animation: none;
-    transform: translate3d(0, var(--snow-rest-y, 30vh), 0);
+    transform: translate3d(0, var(--fleck-rest-y, 30vh), 0);
   }
 }

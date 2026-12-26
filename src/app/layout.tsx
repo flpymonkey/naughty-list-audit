@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Bricolage_Grotesque,
   JetBrains_Mono,
   Plus_Jakarta_Sans,
+  Stardos_Stencil,
 } from "next/font/google";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { Snowfall } from "@/components/snowfall";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const stardosStencil = Stardos_Stencil({
+  variable: "--font-stencil",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400", "700"],
 });
 
 const jakarta = Plus_Jakarta_Sans({
@@ -30,17 +30,17 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#11151C",
+  themeColor: "#ECD87E",
 };
 
 export const metadata: Metadata = {
-  title: "Official 2026 Naughty List Audit 🎅",
+  title: "Terminal 12 — 2026 After-Hours Naughty Audit",
   description:
-    "8 brutally honest holiday confessions, a live Naughty & Nice leaderboard, and real-time Vouch or Snitch voting for friends.",
+    "Eight questions people dodge at dinner. File your 2026 customs declaration, face the room leaderboard, and let friends vouch or snitch.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Naughty Audit",
+    title: "Terminal 12 Audit",
   },
 };
 
@@ -48,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
+      className={`${stardosStencil.variable} ${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col overflow-x-clip bg-drafting-paper text-ink">
         <Snowfall />

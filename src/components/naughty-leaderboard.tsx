@@ -8,7 +8,6 @@ import {
   Link2,
   ShieldCheck,
   Siren,
-  Sparkles,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -37,8 +36,8 @@ interface NaughtyLeaderboardProps {
 }
 
 const SORT_TABS: { id: LeaderboardSort; label: string }[] = [
-  { id: "naughty", label: "🔥 Naughty List" },
-  { id: "nice", label: "😇 Nice List" },
+  { id: "naughty", label: "Most Guilty" },
+  { id: "nice", label: "Least Guilty" },
 ];
 
 export function NaughtyLeaderboard({
@@ -100,32 +99,32 @@ export function NaughtyLeaderboard({
       // Fallback toast still fires
     }
     setCopiedInvite(true);
-    toast.success(`Copied invite link for room ${roomCode}!`);
+    toast.success(`Invite link copied for room ${roomCode}.`);
     setTimeout(() => setCopiedInvite(false), 1800);
   }
 
   return (
     <section
-      aria-label="Live Naughty and Nice Leaderboard"
-      className="space-y-5"
+      aria-label="Live Naughty and Nice Manifest"
+      className="border-t-2 border-ink bg-surface"
     >
-      {/* Leaderboard Header & Controls */}
-      <div className="rounded-3xl border-2 border-stone-border border-b-4 bg-surface p-5 sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald bg-emerald-soft px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
-                <span className="h-2 w-2 rounded-full bg-emerald" />
-                Live Room · {roomCode}
+      {/* Manifest Header Band */}
+      <div className="border-b-2 border-ink bg-sand/70 p-4 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 border border-ink bg-emerald-soft px-2 py-0.5 text-ink">
+                <span className="h-2 w-2 bg-emerald" />
+                LIVE ROOM // {roomCode}
               </span>
-              <span className="font-mono text-xs text-ink-muted tabular-nums">
-                {entries.length} {entries.length === 1 ? "friend" : "friends"} audited
+              <span className="tabular-nums text-ink-muted">
+                {entries.length} {entries.length === 1 ? "FILE" : "FILES"} ON RECORD
               </span>
             </div>
-            <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-bold uppercase tracking-tight text-ink sm:text-3xl">
               {sortBy === "naughty"
-                ? "2026 Naughty List Rankings"
-                : "2026 Nice List Rankings"}
+                ? "Room Manifest — Most Guilty"
+                : "Room Manifest — Least Guilty"}
             </h2>
           </div>
 
@@ -138,20 +137,19 @@ export function NaughtyLeaderboard({
           >
             {copiedInvite ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-lip" />
-                Link Copied
+                <Check className="h-3.5 w-3.5 text-emerald" />
+                Copied
               </>
             ) : (
               <>
                 <Link2 className="h-3.5 w-3.5" />
-                Copy Friend Invite
+                Copy Room Link
               </>
             )}
           </Pressable>
         </div>
 
-        {/* Sort Switcher + Group Average Meter */}
-        <div className="mt-5 flex flex-col gap-4 border-t-2 border-stone-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-4 border-t border-ink/30 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <SpringTabs
             items={SORT_TABS}
             value={sortBy}
@@ -161,10 +159,10 @@ export function NaughtyLeaderboard({
           />
 
           {scoredEntries.length > 0 && (
-            <div className="w-full sm:max-w-[230px]">
+            <div className="w-full sm:max-w-[240px]">
               <TactileProgressBar
                 progress={avgScore / 100}
-                label={`Crew Naughty Avg`}
+                label="Room Average"
                 tone={
                   avgScore >= 65
                     ? "cranberry"
@@ -180,23 +178,23 @@ export function NaughtyLeaderboard({
 
       {/* Empty State */}
       {sorted.length === 0 ? (
-        <div className="rounded-3xl border-2 border-dashed border-stone-border bg-surface/80 p-8 text-center">
-          <p className="font-display text-xl font-bold text-ink">
-            Nobody in room <span className="font-mono">{roomCode}</span> has confessed yet.
+        <div className="p-6 text-center sm:p-8">
+          <p className="font-display text-xl font-bold uppercase text-ink">
+            Room <span className="font-mono">{roomCode}</span> is empty.
           </p>
           <p className="mt-1.5 text-sm text-ink-muted">
-            Finish the 60-second audit to claim the #1 spot and send the link to your group chat.
+            File the first declaration, then send the room link to see who vouches or snitches.
           </p>
           {onTakeAudit && (
-            <div className="mt-5">
-              <Pressable variant="emerald" sound={soundOn} onClick={onTakeAudit}>
-                Be the First to Confess
+            <div className="mt-4">
+              <Pressable variant="cranberry" sound={soundOn} onClick={onTakeAudit}>
+                Open First File
               </Pressable>
             </div>
           )}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y-2 divide-ink">
           {sorted.map((entry, idx) => {
             const rank = idx + 1;
             const isMe = entry.id === myEntryId;
@@ -217,24 +215,21 @@ export function NaughtyLeaderboard({
                 layout
                 transition={SPRINGS.gentle}
                 className={cn(
-                  "rounded-3xl border-2 border-b-4 bg-surface p-4 sm:p-5",
-                  isMe
-                    ? "border-marigold-lip bg-marigold-soft/35"
-                    : "border-stone-border"
+                  "p-4 sm:p-5",
+                  isMe ? "bg-marigold-soft/65" : "bg-surface"
                 )}
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  {/* Left: Rank + Avatar + Info */}
+                  {/* Left: Rank + Mark + Info */}
                   <div className="flex min-w-0 flex-1 items-start gap-3.5">
-                    {/* Rank Badge */}
                     <div
                       className={cn(
-                        "flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-mono text-sm font-bold tabular-nums",
+                        "flex h-11 w-11 shrink-0 items-center justify-center border-2 border-ink font-mono text-sm font-bold tabular-nums",
                         rank === 1 && sortBy === "naughty"
-                          ? "border-cranberry-lip bg-cranberry text-on-accent"
+                          ? "bg-cranberry text-on-accent"
                           : rank === 1 && sortBy === "nice"
-                            ? "border-emerald-lip bg-emerald text-on-accent"
-                            : "border-stone-border bg-sand text-ink"
+                            ? "bg-emerald text-on-accent"
+                            : "bg-sand text-ink"
                       )}
                     >
                       {rank === 1 ? (
@@ -244,43 +239,43 @@ export function NaughtyLeaderboard({
                           <Crown className="h-4 w-4" />
                         )
                       ) : (
-                        `#${rank}`
+                        String(rank).padStart(2, "0")
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xl leading-none" aria-hidden="true">
+                        <span className="text-lg leading-none" aria-hidden="true">
                           {entry.avatar_emoji}
                         </span>
-                        <h3 className="truncate font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+                        <h3 className="truncate font-display text-lg font-bold uppercase tracking-tight text-ink sm:text-xl">
                           {entry.display_name}
                         </h3>
                         {isMe && (
-                          <span className="rounded-lg border border-marigold-lip bg-marigold px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-on-marigold">
+                          <span className="border border-ink bg-marigold px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-on-marigold">
                             YOU
                           </span>
                         )}
                         <span
                           className={cn(
-                            "rounded-lg border px-2 py-0.5 font-mono text-[11px] font-semibold",
+                            "border border-ink px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider",
                             entry.verdict.tone === "emerald" &&
-                              "border-emerald bg-emerald-soft text-ink",
+                              "bg-emerald-soft text-ink",
                             entry.verdict.tone === "marigold" &&
-                              "border-marigold bg-marigold-soft text-ink",
+                              "bg-marigold-soft text-ink",
                             entry.verdict.tone === "coral" &&
-                              "border-coral bg-coral-soft text-ink",
+                              "bg-coral-soft text-ink",
                             entry.verdict.tone === "ink" &&
-                              "border-cranberry-lip bg-cranberry text-on-accent"
+                              "bg-cranberry text-on-accent"
                           )}
                         >
-                          {entry.verdict.emoji} {entry.verdict.title}
+                          {entry.verdict.stamp}
                         </span>
                       </div>
 
                       {entry.worst_offense && (
-                        <p className="mt-1.5 text-xs font-medium text-ink-muted">
-                          Top offense:{" "}
+                        <p className="mt-1 font-mono text-xs text-ink-muted">
+                          FLAGGED FOR:{" "}
                           <span className="font-semibold text-ink">
                             {entry.worst_offense}
                           </span>
@@ -288,21 +283,20 @@ export function NaughtyLeaderboard({
                       )}
 
                       {entry.confession && (
-                        <blockquote className="mt-2 rounded-2xl border border-stone-border bg-paper px-3 py-2 text-xs italic leading-relaxed text-ink">
+                        <blockquote className="mt-2 border-l-3 border-ink bg-sand/70 px-3 py-1.5 text-xs italic leading-relaxed text-ink">
                           &ldquo;{entry.confession}&rdquo;
                         </blockquote>
                       )}
 
-                      {/* Live Naughty Score Meter */}
                       <div className="mt-3 max-w-sm">
-                        <div className="mb-1 flex items-center justify-between font-mono text-[11px] tabular-nums">
+                        <div className="mb-1 flex items-center justify-between font-mono text-[11px] font-bold uppercase tabular-nums">
                           <span className="text-ink-muted">
                             {sortBy === "naughty"
-                              ? `#${rank} Most Naughty`
-                              : `#${rank} Most Innocent`}
+                              ? `RANK #${rank} GUILTY`
+                              : `RANK #${rank} CLEAN`}
                           </span>
-                          <span className="font-bold text-ink">
-                            {entry.effectiveScore} / 100 Naughty
+                          <span className="text-ink">
+                            {entry.effectiveScore} / 100
                           </span>
                         </div>
                         <TactileProgressBar
@@ -313,7 +307,7 @@ export function NaughtyLeaderboard({
                     </div>
                   </div>
 
-                  {/* Right: Vouch / Snitch Tactile Voting */}
+                  {/* Right: Vouch / Snitch Tactile Stamps */}
                   <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-stretch">
                     <Pressable
                       variant={activeVote === "vouch" ? "emerald" : "paper"}
@@ -321,7 +315,7 @@ export function NaughtyLeaderboard({
                       sound={soundOn}
                       disabled={isVoting}
                       onClick={() => onVote(entry.id, "vouch")}
-                      className="flex-1 justify-between sm:min-w-[132px]"
+                      className="flex-1 justify-between sm:min-w-[136px]"
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <ShieldCheck className="h-3.5 w-3.5" />
@@ -338,7 +332,7 @@ export function NaughtyLeaderboard({
                       sound={soundOn}
                       disabled={isVoting}
                       onClick={() => onVote(entry.id, "snitch")}
-                      className="flex-1 justify-between sm:min-w-[132px]"
+                      className="flex-1 justify-between sm:min-w-[136px]"
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <Siren className="h-3.5 w-3.5" />
@@ -354,10 +348,9 @@ export function NaughtyLeaderboard({
             );
           })}
 
-          <p className="flex items-center justify-center gap-1.5 pt-2 text-center font-mono text-[11px] text-ink-muted">
-            <Sparkles className="h-3.5 w-3.5 text-marigold-lip" />
-            Vouch knocks -4 off their naughty score · Snitch adds +5 in real time
-          </p>
+          <div className="bg-sand/60 px-4 py-2.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            Vouch removes 4 points · Snitch adds 5 points live
+          </div>
         </div>
       )}
     </section>

@@ -30,7 +30,7 @@ export function SpringTabs<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex items-center gap-1 rounded-2xl border-2 border-stone-border bg-sand/70 p-1",
+        "inline-flex items-center gap-1 border-2 border-ink bg-sand p-1",
         className
       )}
     >
@@ -47,16 +47,16 @@ export function SpringTabs<T extends string>({
               onChange(item.id);
             }}
             className={cn(
-              "relative rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer sm:px-3.5 sm:text-sm",
+              "relative px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer sm:px-3.5",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
-              active ? "text-ink" : "text-ink-muted hover:text-ink"
+              active ? "text-on-accent" : "text-ink-muted hover:text-ink"
             )}
           >
             {active && (
               <motion.span
                 layoutId={layoutId}
                 transition={SPRINGS.snappy}
-                className="absolute inset-0 rounded-xl border-2 border-stone-border border-b-3 bg-surface shadow-xs"
+                className="absolute inset-0 bg-ink"
               />
             )}
             <span className="relative z-10">{item.label}</span>

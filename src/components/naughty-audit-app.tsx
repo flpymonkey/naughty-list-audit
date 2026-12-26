@@ -5,10 +5,7 @@ import {
   ArrowRight,
   Check,
   Copy,
-  Flame,
   RotateCcw,
-  Sparkles,
-  Trophy,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -33,6 +30,7 @@ import type { AuditEntryRow } from "@/types/database.types";
 import { Pressable } from "./motion/pressable";
 import { TactileProgressBar } from "./motion/progress-bar";
 import { NaughtyLeaderboard } from "./naughty-leaderboard";
+import { CustomsSealSvg, VerdictStampSvg } from "./rough-stamps";
 import { SantaSprout, type SantaMood } from "./santa-sprout";
 
 type Stage = "intro" | "quiz" | "confess" | "verdict" | "leaderboard";
@@ -205,7 +203,6 @@ export function NaughtyAuditApp() {
     [entries, myEntryId]
   );
 
-  // Compute live rank of current user's entry on both Naughty & Nice lists
   const myRanks = useMemo(() => {
     if (!myLiveEntry) return null;
     const scored = entries.map((e) => ({
@@ -248,7 +245,7 @@ export function NaughtyAuditApp() {
       url.searchParams.set("room", clean);
       window.history.replaceState({}, "", url.toString());
     }
-    toast.success(`Switched to room ${clean}`);
+    toast.success(`Switched docket to room ${clean}.`);
   }
 
   function startAudit() {
@@ -256,7 +253,7 @@ export function NaughtyAuditApp() {
     if (!trimmed) {
       if (soundOn) playTactileCue("oops");
       setMood("oops");
-      toast.error("Drop your name first so your friends know who to snitch on.");
+      toast.error("Write a name first so the room knows whose file this is.");
       return;
     }
     if (soundOn) playTactileCue("tap");
@@ -353,7 +350,7 @@ export function NaughtyAuditApp() {
       setMood(baseScore >= 53 ? "oops" : "celebrate");
       if (soundOn) playTactileCue(baseScore >= 53 ? "oops" : "success");
       setStage("verdict");
-      toast.success("Verdict stamped onto the live leaderboard!");
+      toast.success("File stamped onto the room manifest.");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to save audit";
       toast.error(msg);
@@ -376,7 +373,6 @@ export function NaughtyAuditApp() {
       const supabase = createClient();
 
       if (existing === voteType) {
-        // Toggle off existing vote
         const { error } = await supabase
           .from("audit_votes")
           .delete()
@@ -389,9 +385,8 @@ export function NaughtyAuditApp() {
           delete next[entryId];
           return next;
         });
-        toast("Vote removed");
+        toast("Vote cleared.");
       } else {
-        // Upsert new or switched vote
         const { error } = await supabase.from("audit_votes").upsert(
           {
             entry_id: entryId,
@@ -406,12 +401,11 @@ export function NaughtyAuditApp() {
         setMyVotes((prev) => ({ ...prev, [entryId]: voteType }));
         toast.success(
           voteType === "vouch"
-            ? "Vouched! (-4 Naughty pts)"
-            : "Snitched! (+5 Naughty pts)"
+            ? "Vouched (-4 pts)."
+            : "Snitched (+5 pts)."
         );
       }
 
-      // Immediately refresh row counts so UI updates even if Realtime lags
       const { data: refreshed } = await supabase
         .from("audit_entries")
         .select("*")
@@ -438,12 +432,12 @@ export function NaughtyAuditApp() {
         ? `${window.location.origin}/?room=${encodeURIComponent(roomCode)}`
         : "";
     const shareText = [
-      `🎅 2026 AFTER-HOURS NAUGHTY LIST AUDIT`,
-      `${myLiveEntry.avatar_emoji} ${myLiveEntry.display_name}: ${myRanks.score}/100 Naughty (#${myRanks.naughtyRank} of ${myRanks.total})`,
-      `Verdict: ${myRanks.verdict.emoji} ${myRanks.verdict.title}`,
-      myLiveEntry.worst_offense ? `Top offense: ${myLiveEntry.worst_offense}` : null,
-      myLiveEntry.confession ? `Confession: "${myLiveEntry.confession}"` : null,
-      `Vouch for me or snitch on the live leaderboard: ${roomUrl}`,
+      `TERMINAL 12 // 2026 AFTER-HOURS NAUGHTY AUDIT`,
+      `${myLiveEntry.avatar_emoji} ${myLiveEntry.display_name}: ${myRanks.score}/100 Guilty (#${myRanks.naughtyRank} of ${myRanks.total})`,
+      `Stamp: ${myRanks.verdict.stamp} — ${myRanks.verdict.title}`,
+      myLiveEntry.worst_offense ? `Flagged for: ${myLiveEntry.worst_offense}` : null,
+      myLiveEntry.confession ? `Declared: "${myLiveEntry.confession}"` : null,
+      `Vouch (-4) or Snitch (+5) on the room manifest: ${roomUrl}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -454,199 +448,247 @@ export function NaughtyAuditApp() {
       // ignore in headless browsers
     }
     setCopiedCard(true);
-    toast.success("Copied group-chat roast card!");
+    toast.success("Roast card copied to clipboard.");
     setTimeout(() => setCopiedCard(false), 1800);
   }
 
   const currentQuestion = AUDIT_QUESTIONS[questionIdx];
 
   return (
-    <div className="relative z-20 min-h-full flex flex-col">
-      {/* Compact Sticky App Header */}
-      <header className="sticky top-0 z-40 border-b-2 border-stone-border bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 px-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setStage("intro")}
-            className="inline-flex shrink-0 items-center gap-2 font-display text-base font-extrabold tracking-tight text-ink cursor-pointer sm:text-lg"
-          >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-2 border-cranberry-lip border-b-3 bg-cranberry text-base">
-              🎅
-            </span>
-            <span>naughty/audit</span>
-          </button>
+    <div className="relative z-20 flex min-h-full flex-col px-3 py-4 sm:px-6 sm:py-8">
+      {/*
+        ANTI-ALGORITHM LAYOUT PIVOT ("one big shape and nothing else"):
+        Instead of a floating dark-glass navbar + two rounded SaaS cards,
+        the entire app lives inside one monumental screen-printed customs tag.
+      */}
+      <main className="mx-auto w-full max-w-4xl flex-1">
+        <div className="border-[3px] border-ink bg-surface docket-shadow">
+          {/* TOP BAGGAGE-TAG STUB + INSPECTION BAR */}
+          <header className="relative border-b-2 border-ink bg-ink text-on-accent">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
+              <button
+                type="button"
+                onClick={() => setStage("intro")}
+                className="inline-flex min-w-0 items-center gap-2.5 text-left font-mono text-xs font-bold uppercase tracking-widest text-on-accent cursor-pointer"
+              >
+                <span className="inline-block h-3 w-3 shrink-0 bg-cranberry" />
+                <span className="truncate">TERMINAL 12 // FORM 26-N</span>
+              </button>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setSoundOn((v) => !v)}
-              aria-label={soundOn ? "Mute sound cues" : "Enable sound cues"}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-2 border-stone-border bg-surface text-ink-muted hover:text-ink cursor-pointer"
-            >
-              {soundOn ? (
-                <Volume2 className="h-4 w-4" />
-              ) : (
-                <VolumeX className="h-4 w-4" />
-              )}
-            </button>
+              {/* Center punched baggage-tag lanyard eyelet on desktop */}
+              <span
+                aria-hidden="true"
+                className="hidden h-4 w-4 rounded-full border-2 border-on-accent/70 bg-paper md:inline-block"
+              />
 
-            <Pressable
-              variant={stage === "leaderboard" ? "ink" : "paper"}
-              size="sm"
-              sound={soundOn}
-              onClick={() =>
-                setStage((s) =>
-                  s === "leaderboard" ? (myLiveEntry ? "verdict" : "intro") : "leaderboard"
-                )
-              }
-            >
-              <Trophy className="h-3.5 w-3.5 text-marigold-lip" />
-              <span>List</span>
-              <span className="rounded-md bg-sand px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-ink">
-                {entries.length}
-              </span>
-            </Pressable>
-          </div>
-        </div>
-      </header>
+              <div className="flex items-center gap-2">
+                <span className="hidden border border-on-accent/35 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-marigold sm:inline-block">
+                  ROOM {roomCode}
+                </span>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
-        <AnimatePresence mode="wait">
-          {/* STAGE 1: INTRO */}
-          {stage === "intro" && (
-            <motion.div
-              key="stage-intro"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={SPRINGS.gentle}
-              className="space-y-8"
-            >
-              <div className="grid items-start gap-6 lg:grid-cols-12">
-                {/* Editorial pitch */}
-                <div className="lg:col-span-6 lg:pt-2">
-                  <p className="inline-flex items-center gap-2 rounded-full border border-cranberry bg-cranberry-soft px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
-                    <Flame className="h-3.5 w-3.5 text-cranberry" />
-                    Friends-Only · 2026 Holiday Edition
-                  </p>
+                <button
+                  type="button"
+                  onClick={() => setSoundOn((v) => !v)}
+                  aria-label={soundOn ? "Mute sound cues" : "Enable sound cues"}
+                  className="inline-flex h-8 w-8 items-center justify-center border border-on-accent/40 text-on-accent hover:bg-on-accent/10 cursor-pointer"
+                >
+                  {soundOn ? (
+                    <Volume2 className="h-3.5 w-3.5" />
+                  ) : (
+                    <VolumeX className="h-3.5 w-3.5" />
+                  )}
+                </button>
 
-                  <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.03em] text-ink sm:text-5xl">
-                    Official 2026 Naughty List Audit.
-                  </h1>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setStage((s) =>
+                      s === "leaderboard"
+                        ? myLiveEntry
+                          ? "verdict"
+                          : "intro"
+                        : "leaderboard"
+                    )
+                  }
+                  className={cn(
+                    "inline-flex h-8 items-center gap-2 border border-on-accent px-2.5 font-mono text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-colors",
+                    stage === "leaderboard"
+                      ? "bg-marigold text-on-marigold border-marigold"
+                      : "bg-cranberry text-on-accent border-cranberry hover:brightness-110"
+                  )}
+                >
+                  <span>Manifest</span>
+                  <span className="bg-ink/25 px-1.5 py-0.5 tabular-nums">
+                    {entries.length}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </header>
 
-                  <p className="mt-4 text-base leading-relaxed text-ink-muted">
-                    8 brutally honest confessions about your 2 AM texts,
-                    &ldquo;one drink&rdquo; lies, and holiday chaos. Finish to see
-                    where you rank on the live crew leaderboard — then vouch for
-                    your friends or snitch on them.
-                  </p>
+          {/* STAGE BODY INSIDE THE SINGLE MONUMENTAL FORM */}
+          <AnimatePresence mode="wait">
+            {/* STAGE 1: INTRO / CUSTOMS INTAKE DOCKET */}
+            {stage === "intro" && (
+              <motion.div
+                key="stage-intro"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={SPRINGS.gentle}
+              >
+                {/* POSTER-SCALE STENCIL STATEMENT BAND */}
+                <div className="grid border-b-2 border-ink md:grid-cols-12">
+                  <div className="min-w-0 p-5 sm:p-7 md:col-span-9 md:border-r-2 md:border-ink">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-cranberry">
+                      <span>AFTER-HOURS CUSTOMS DESK</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-ink-muted">02:14 AM SHIFT</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-ink-muted">NO LOGIN</span>
+                    </div>
 
-                  {/* Room selector pill */}
-                  <div className="mt-6 rounded-2xl border-2 border-stone-border bg-surface p-3.5">
-                    <label
-                      htmlFor="room-code-input"
-                      className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
-                    >
-                      Crew Room Code (share with friends)
-                    </label>
-                    <div className="mt-2 flex items-center gap-2">
-                      <input
-                        id="room-code-input"
-                        type="text"
-                        value={roomInput}
-                        onChange={(e) =>
-                          setRoomInput(e.target.value.toUpperCase().slice(0, 16))
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") applyRoomChange();
-                        }}
-                        placeholder="XMAS26"
-                        className="h-10 min-w-0 flex-1 rounded-xl border-2 border-stone-border bg-paper px-3 font-mono text-sm font-bold uppercase tracking-wider text-ink focus:border-ink focus:outline-none"
-                      />
-                      <Pressable
-                        variant="paper"
-                        size="sm"
-                        sound={soundOn}
-                        onClick={applyRoomChange}
-                        className="shrink-0 whitespace-nowrap"
-                      >
-                        Set Room
-                      </Pressable>
+                    <h1 className="mt-3 font-display text-4xl font-bold uppercase leading-[0.95] tracking-tight text-ink sm:text-5xl lg:text-[56px]">
+                      Did you behave this year?
+                    </h1>
+
+                    <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
+                      Eight questions everyone dodges at dinner. Answer honestly.
+                      Your room sees the score, reads your confession, and votes
+                      on whether you lied.
+                    </p>
+                  </div>
+
+                  {/* Oversized numeric index + real rough.py customs seal */}
+                  <div className="flex items-center justify-between gap-4 border-t-2 border-ink bg-sand/75 p-4 md:col-span-3 md:flex-col md:justify-center md:border-t-0 md:p-5">
+                    <CustomsSealSvg roomCode={roomCode} />
+                    <div className="text-right font-mono md:text-center">
+                      <div className="font-display text-4xl font-bold leading-none tabular-nums text-ink">
+                        08
+                      </div>
+                      <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-ink-muted">
+                        DECLARED ITEMS
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Sign-in-free player card */}
-                <div className="rounded-3xl border-2 border-stone-border border-b-4 bg-surface p-6 lg:col-span-6">
-                  <div className="flex items-center gap-4">
-                    <SantaSprout mood={mood} />
-                    <div>
-                      <p className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                        Santa&apos;s Auditor
-                      </p>
-                      <h2 className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-ink">
-                        Step up to the clipboard.
-                      </h2>
-                      <p className="mt-1 text-xs text-ink-muted">
-                        Takes 60 seconds. Zero login required.
-                      </p>
-                    </div>
-                  </div>
+                {/* PERFORATED TEAR LINE */}
+                <div className="docket-tear w-full" aria-hidden="true" />
 
-                  <div className="mt-5 space-y-4">
-                    <div>
-                      <label
-                        htmlFor="player-name"
-                        className="block font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted"
-                      >
-                        Your Name / Nickname
-                      </label>
-                      <input
-                        id="player-name"
-                        type="text"
-                        maxLength={28}
-                        value={displayName}
-                        onChange={(e) => setDisplayName(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") startAudit();
-                        }}
-                        placeholder="e.g. Benj, Chaotic Sarah..."
-                        className="mt-1.5 h-12 w-full rounded-2xl border-2 border-stone-border bg-paper px-4 text-base font-semibold text-ink placeholder:text-ink-muted/60 focus:border-ink focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <span className="block font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                        Pick Your Festive Mugshot
-                      </span>
-                      <div className="mt-2 grid grid-cols-5 gap-2">
-                        {AVATAR_CHOICES.map((emoji) => {
-                          const selected = avatar === emoji;
-                          return (
-                            <motion.button
-                              key={emoji}
-                              type="button"
-                              whileTap={{ y: 2, scale: 0.95 }}
-                              transition={SPRINGS.snappy}
-                              onClick={() => {
-                                if (soundOn) playTactileCue("tap");
-                                setAvatar(emoji);
-                              }}
-                              className={cn(
-                                "flex h-11 items-center justify-center rounded-xl border-2 border-b-4 text-xl cursor-pointer transition-colors",
-                                selected
-                                  ? "border-marigold-lip bg-marigold-soft"
-                                  : "border-stone-border bg-paper hover:bg-sand"
-                              )}
-                            >
-                              {emoji}
-                            </motion.button>
-                          );
-                        })}
+                {/* COMPARTMENTALIZED INTAKE FORM (NO FLOATING CARDS) */}
+                <div className="grid md:grid-cols-12">
+                  {/* Left compartment: Inspector + Room Code */}
+                  <div className="flex flex-col justify-between gap-5 border-b-2 border-ink bg-sand/45 p-5 sm:p-6 md:col-span-5 md:border-b-0 md:border-r-2">
+                    <div className="flex items-start gap-4">
+                      <SantaSprout mood={mood} />
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-cranberry">
+                          DUTY INSPECTOR
+                        </p>
+                        <p className="mt-1 font-display text-xl font-bold uppercase leading-tight text-ink">
+                          Empty your pockets.
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                          Takes one minute. Friends can vouch (-4) or snitch (+5)
+                          once your file hits the manifest.
+                        </p>
                       </div>
                     </div>
 
-                    <div className="pt-1 flex flex-col gap-2.5 sm:flex-row">
+                    <div className="border-t-2 border-ink/25 pt-4">
+                      <label
+                        htmlFor="room-code-input"
+                        className="block font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted"
+                      >
+                        Crew Room Code (shared link)
+                      </label>
+                      <div className="mt-2 flex items-center gap-2">
+                        <input
+                          id="room-code-input"
+                          type="text"
+                          value={roomInput}
+                          onChange={(e) =>
+                            setRoomInput(
+                              e.target.value.toUpperCase().slice(0, 16)
+                            )
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") applyRoomChange();
+                          }}
+                          placeholder="XMAS26"
+                          className="h-9 min-w-0 flex-1 border-2 border-ink bg-surface px-3 font-mono text-sm font-bold uppercase tracking-wider text-ink focus:bg-marigold-soft/40 focus:outline-none"
+                        />
+                        <Pressable
+                          variant="paper"
+                          size="sm"
+                          sound={soundOn}
+                          onClick={applyRoomChange}
+                          className="shrink-0 whitespace-nowrap"
+                        >
+                          Set Room
+                        </Pressable>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right compartment: Name + Stamp Mark + Submit */}
+                  <div className="flex flex-col justify-between gap-5 p-5 sm:p-6 md:col-span-7">
+                    <div className="space-y-4">
+                      <div>
+                        <label
+                          htmlFor="player-name"
+                          className="block font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted"
+                        >
+                          01. Name on Docket
+                        </label>
+                        <input
+                          id="player-name"
+                          type="text"
+                          maxLength={28}
+                          value={displayName}
+                          onChange={(e) => setDisplayName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") startAudit();
+                          }}
+                          placeholder="Write what your friends call you"
+                          className="mt-1.5 h-12 w-full border-2 border-ink bg-surface px-3.5 text-base font-semibold text-ink placeholder:text-ink-muted/65 focus:bg-marigold-soft/35 focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                          02. Stamp Mark
+                        </span>
+                        <div className="mt-2 grid grid-cols-5 gap-1.5">
+                          {AVATAR_CHOICES.map((emoji) => {
+                            const selected = avatar === emoji;
+                            return (
+                              <motion.button
+                                key={emoji}
+                                type="button"
+                                whileTap={{ y: 2, scale: 0.96 }}
+                                transition={SPRINGS.snappy}
+                                onClick={() => {
+                                  if (soundOn) playTactileCue("tap");
+                                  setAvatar(emoji);
+                                }}
+                                className={cn(
+                                  "flex h-11 items-center justify-center border-2 border-ink border-b-4 text-xl cursor-pointer transition-colors",
+                                  selected
+                                    ? "bg-marigold text-on-marigold"
+                                    : "bg-surface hover:bg-sand"
+                                )}
+                              >
+                                {emoji}
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
                       <Pressable
                         variant="cranberry"
                         size="lg"
@@ -654,7 +696,7 @@ export function NaughtyAuditApp() {
                         onClick={startAudit}
                         className="flex-1"
                       >
-                        Start 2026 Audit
+                        Open My File
                         <ArrowRight className="h-4 w-4" />
                       </Pressable>
                       {entries.length > 0 && (
@@ -664,225 +706,235 @@ export function NaughtyAuditApp() {
                           sound={soundOn}
                           onClick={() => setStage("leaderboard")}
                         >
-                          <Trophy className="h-4 w-4 text-marigold-lip" />
-                          Rankings
+                          Read Manifest ({entries.length})
                         </Pressable>
                       )}
                     </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Preview of the live crew leaderboard right below */}
-              {!loadingBoard && entries.length > 0 && (
-                <NaughtyLeaderboard
-                  roomCode={roomCode}
-                  entries={entries}
-                  myEntryId={myEntryId}
-                  myVotes={myVotes}
-                  pendingVoteId={pendingVoteId}
-                  soundOn={soundOn}
-                  onVote={handleVote}
-                />
-              )}
-            </motion.div>
-          )}
-
-          {/* STAGE 2: 8-QUESTION SPICY QUIZ */}
-          {stage === "quiz" && currentQuestion && (
-            <motion.div
-              key="stage-quiz"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={SPRINGS.gentle}
-              className="mx-auto max-w-2xl"
-            >
-              <div className="rounded-3xl border-2 border-stone-border border-b-4 bg-surface p-5 sm:p-7">
-                {/* Progress + live Naughty meter */}
-                <div className="flex items-center gap-3">
-                  <TactileProgressBar
-                    progress={
-                      (questionIdx + (currentPick ? 1 : 0)) /
-                      AUDIT_QUESTIONS.length
-                    }
-                    tone={liveQuizScore >= 55 ? "cranberry" : "emerald"}
+                {/* Live room manifest directly attached below the tear line */}
+                {!loadingBoard && entries.length > 0 && (
+                  <NaughtyLeaderboard
+                    roomCode={roomCode}
+                    entries={entries}
+                    myEntryId={myEntryId}
+                    myVotes={myVotes}
+                    pendingVoteId={pendingVoteId}
+                    soundOn={soundOn}
+                    onVote={handleVote}
                   />
+                )}
+              </motion.div>
+            )}
+
+            {/* STAGE 2: 8-ITEM INSPECTION QUIZ */}
+            {stage === "quiz" && currentQuestion && (
+              <motion.div
+                key="stage-quiz"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={SPRINGS.gentle}
+              >
+                {/* Progress & Running Guilt Meter Strip */}
+                <div className="flex flex-col gap-3 border-b-2 border-ink bg-sand/70 p-4 sm:flex-row sm:items-center sm:px-6">
+                  <div className="min-w-0 flex-1">
+                    <TactileProgressBar
+                      progress={
+                        (questionIdx + (currentPick ? 1 : 0)) /
+                        AUDIT_QUESTIONS.length
+                      }
+                      label={`INSPECTION PROGRESS (${questionIdx + 1} / ${AUDIT_QUESTIONS.length})`}
+                      tone={liveQuizScore >= 55 ? "cranberry" : "emerald"}
+                    />
+                  </div>
                   <motion.div
                     key={liveQuizScore}
-                    initial={{ scale: 0.85 }}
+                    initial={{ scale: 0.9 }}
                     animate={{ scale: 1 }}
                     transition={SPRINGS.bouncy}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border-2 border-cranberry bg-cranberry-soft px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-ink"
+                    className="inline-flex shrink-0 items-center justify-between gap-3 border-2 border-ink bg-surface px-3 py-1.5 font-mono text-xs font-bold uppercase tabular-nums text-ink"
                   >
-                    <Flame className="h-3.5 w-3.5 text-cranberry" />
-                    {liveQuizScore}
+                    <span className="text-ink-muted">GUILT SCORE</span>
+                    <span className="text-base text-cranberry">
+                      {liveQuizScore}
+                    </span>
                   </motion.div>
                 </div>
 
-                {/* Mascot + Question */}
-                <div className="mt-5 flex items-start gap-4">
-                  <SantaSprout mood={mood} />
-                  <div className="min-w-0 flex-1 pt-0.5">
-                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                      {currentQuestion.category} · {questionIdx + 1} of{" "}
-                      {AUDIT_QUESTIONS.length}
-                    </p>
-                    <AnimatePresence mode="wait">
-                      <motion.h2
-                        key={currentQuestion.id}
+                <div className="p-5 sm:p-7">
+                  {/* Inspector + Prompt */}
+                  <div className="flex items-start gap-4">
+                    <SantaSprout mood={mood} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-cranberry">
+                        {currentQuestion.category}
+                      </p>
+                      <AnimatePresence mode="wait">
+                        <motion.h2
+                          key={currentQuestion.id}
+                          initial={{ opacity: 0, y: 5 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -5 }}
+                          transition={SPRINGS.gentle}
+                          className="mt-1.5 font-display text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl"
+                        >
+                          {currentQuestion.prompt}
+                        </motion.h2>
+                      </AnimatePresence>
+                    </div>
+                  </div>
+
+                  {/* 4 Numbered Declaration Checkboxes */}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentQuestion.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={SPRINGS.gentle}
+                      className="mt-6 space-y-2.5"
+                    >
+                      {currentQuestion.options.map((option, idx) => {
+                        const chosen = currentPick?.id === option.id;
+                        const isSpicy = option.points >= 11;
+                        const isAngel = option.points === 0;
+
+                        return (
+                          <motion.button
+                            key={option.id}
+                            type="button"
+                            whileHover={{ y: -1 }}
+                            whileTap={{ y: 2, scale: 0.99 }}
+                            transition={SPRINGS.snappy}
+                            onClick={() => handleOptionPick(option)}
+                            className={cn(
+                              "flex w-full items-center justify-between gap-3 border-2 border-ink border-b-4 px-4 py-3.5 text-left transition-colors cursor-pointer",
+                              chosen &&
+                                isSpicy &&
+                                "bg-cranberry-soft text-ink",
+                              chosen &&
+                                isAngel &&
+                                "bg-emerald-soft text-ink",
+                              chosen &&
+                                !isSpicy &&
+                                !isAngel &&
+                                "bg-marigold-soft text-ink",
+                              !chosen && "bg-surface text-ink hover:bg-sand/70"
+                            )}
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span
+                                className={cn(
+                                  "inline-flex h-7 w-7 shrink-0 items-center justify-center border-2 border-ink font-mono text-xs font-bold",
+                                  chosen
+                                    ? "bg-ink text-on-accent"
+                                    : "bg-sand text-ink"
+                                )}
+                              >
+                                {idx + 1}
+                              </span>
+                              <span className="text-sm font-semibold leading-snug sm:text-[15px]">
+                                {option.label}
+                              </span>
+                            </div>
+                            {chosen && (
+                              <motion.span
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={SPRINGS.bouncy}
+                                className={cn(
+                                  "inline-flex h-6 w-6 shrink-0 items-center justify-center border border-ink text-on-accent",
+                                  isSpicy
+                                    ? "bg-cranberry"
+                                    : isAngel
+                                      ? "bg-emerald"
+                                      : "bg-marigold-lip"
+                                )}
+                              >
+                                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                              </motion.span>
+                            )}
+                          </motion.button>
+                        );
+                      })}
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* Blunt Inspector Margin Note + Next */}
+                  <AnimatePresence>
+                    {currentPick && (
+                      <motion.div
+                        key={currentPick.id}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={SPRINGS.gentle}
-                        className="mt-1 font-display text-xl font-extrabold leading-snug tracking-tight text-ink sm:text-2xl"
-                      >
-                        {currentQuestion.prompt}
-                      </motion.h2>
-                    </AnimatePresence>
-                  </div>
-                </div>
-
-                {/* Tactile Answer Options */}
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentQuestion.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={SPRINGS.gentle}
-                    className="mt-5 space-y-2.5"
-                  >
-                    {currentQuestion.options.map((option, idx) => {
-                      const chosen = currentPick?.id === option.id;
-                      const isSpicy = option.points >= 11;
-                      const isAngel = option.points === 0;
-
-                      return (
-                        <motion.button
-                          key={option.id}
-                          type="button"
-                          whileHover={{ y: -1 }}
-                          whileTap={{ y: 3, scale: 0.985 }}
-                          transition={SPRINGS.snappy}
-                          onClick={() => handleOptionPick(option)}
-                          className={cn(
-                            "flex w-full items-center justify-between gap-3 rounded-2xl border-2 border-b-4 px-4 py-3.5 text-left transition-colors cursor-pointer",
-                            chosen && isSpicy &&
-                              "border-cranberry-lip bg-cranberry-soft text-ink",
-                            chosen && isAngel &&
-                              "border-emerald-lip bg-emerald-soft text-ink",
-                            chosen && !isSpicy && !isAngel &&
-                              "border-marigold-lip bg-marigold-soft text-ink",
-                            !chosen &&
-                              "border-stone-border bg-paper/75 text-ink hover:bg-sand/70"
-                          )}
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-stone-border bg-surface font-mono text-xs font-bold text-ink-muted">
-                              {idx + 1}
-                            </span>
-                            <span className="text-sm font-semibold leading-snug sm:text-[15px]">
-                              {option.label}
-                            </span>
-                          </div>
-                          {chosen && (
-                            <motion.span
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              transition={SPRINGS.bouncy}
-                              className={cn(
-                                "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-on-accent",
-                                isSpicy
-                                  ? "bg-cranberry"
-                                  : isAngel
-                                    ? "bg-emerald"
-                                    : "bg-marigold-lip"
-                              )}
-                            >
-                              <Check className="h-3.5 w-3.5 stroke-[3]" />
-                            </motion.span>
-                          )}
-                        </motion.button>
-                      );
-                    })}
-                  </motion.div>
-                </AnimatePresence>
-
-                {/* Instant Sprout Roast Banner + Continue */}
-                <AnimatePresence>
-                  {currentPick && (
-                    <motion.div
-                      key={currentPick.id}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={SPRINGS.snappy}
-                      className={cn(
-                        "mt-5 flex flex-col gap-3 rounded-2xl border-2 p-4 sm:flex-row sm:items-center sm:justify-between",
-                        currentPick.points >= 11
-                          ? "border-cranberry bg-cranberry-soft/75"
-                          : currentPick.points === 0
-                            ? "border-emerald bg-emerald-soft/75"
-                            : "border-marigold bg-marigold-soft/75"
-                      )}
-                    >
-                      <div className="space-y-0.5">
-                        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                          {currentPick.points >= 11
-                            ? `+${currentPick.points} Naughty · Yikes`
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={SPRINGS.snappy}
+                        className={cn(
+                          "mt-5 flex flex-col gap-3 border-2 border-ink p-4 sm:flex-row sm:items-center sm:justify-between",
+                          currentPick.points >= 11
+                            ? "bg-cranberry-soft"
                             : currentPick.points === 0
-                              ? "+0 Naughty · Suspiciously Pure"
-                              : `+${currentPick.points} Naughty · Questionable`}
-                        </p>
-                        <p className="text-sm font-medium leading-snug text-ink">
-                          {currentPick.roast}
-                        </p>
-                      </div>
-                      <Pressable
-                        variant={
-                          currentPick.points >= 11 ? "cranberry" : "emerald"
-                        }
-                        size="md"
-                        sound={soundOn}
-                        onClick={handleNextQuestion}
-                        className="shrink-0"
+                              ? "bg-emerald-soft"
+                              : "bg-marigold-soft"
+                        )}
                       >
-                        {questionIdx + 1 === AUDIT_QUESTIONS.length
-                          ? "Final Step"
-                          : "Continue"}
-                        <ArrowRight className="h-4 w-4" />
-                      </Pressable>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </motion.div>
-          )}
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                            {currentPick.points >= 11
+                              ? `+${currentPick.points} PTS // FLAGGED`
+                              : currentPick.points === 0
+                                ? "+0 PTS // UNVERIFIED"
+                                : `+${currentPick.points} PTS // NOTED`}
+                          </p>
+                          <p className="text-sm font-semibold leading-snug text-ink">
+                            {currentPick.roast}
+                          </p>
+                        </div>
+                        <Pressable
+                          variant={
+                            currentPick.points >= 11 ? "cranberry" : "ink"
+                          }
+                          size="md"
+                          sound={soundOn}
+                          onClick={handleNextQuestion}
+                          className="shrink-0"
+                        >
+                          {questionIdx + 1 === AUDIT_QUESTIONS.length
+                            ? "Sin Box"
+                            : "Next Item"}
+                          <ArrowRight className="h-4 w-4" />
+                        </Pressable>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
 
-          {/* STAGE 3: OPTIONAL 2026 CONFESSION */}
-          {stage === "confess" && (
-            <motion.div
-              key="stage-confess"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={SPRINGS.gentle}
-              className="mx-auto max-w-2xl"
-            >
-              <div className="rounded-3xl border-2 border-stone-border border-b-4 bg-surface p-6 sm:p-7">
-                <div className="flex items-start gap-4">
+            {/* STAGE 3: OPTIONAL SIN BOX DECLARATION */}
+            {stage === "confess" && (
+              <motion.div
+                key="stage-confess"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={SPRINGS.gentle}
+                className="p-5 sm:p-7"
+              >
+                <div className="flex items-start gap-4 border-b-2 border-ink pb-5">
                   <SantaSprout mood="thinking" />
-                  <div>
-                    <p className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted">
-                      Bonus Round · Optional
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-cranberry">
+                      SECTION B // OPTIONAL SIN BOX
                     </p>
-                    <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                      Confess one 2026 sin for the leaderboard.
+                    <h2 className="mt-1 font-display text-2xl font-bold uppercase tracking-tight text-ink sm:text-3xl">
+                      Anything else to declare?
                     </h2>
                     <p className="mt-1 text-sm text-ink-muted">
-                      Shows up on your card so friends can decide whether to vouch
-                      or snitch.
+                      Prints on your manifest row so friends can decide whether
+                      to vouch or snitch. Leave blank to stay quiet.
                     </p>
                   </div>
                 </div>
@@ -892,13 +944,13 @@ export function NaughtyAuditApp() {
                   maxLength={160}
                   value={confession}
                   onChange={(e) => setConfession(e.target.value)}
-                  placeholder="Write a cheeky one-liner (or leave blank to plead the Fifth)..."
-                  className="mt-5 w-full rounded-2xl border-2 border-stone-border bg-paper p-4 text-sm font-medium text-ink placeholder:text-ink-muted/60 focus:border-ink focus:outline-none"
+                  placeholder="Write one honest sentence (or leave blank)..."
+                  className="mt-5 w-full border-2 border-ink bg-surface p-3.5 text-sm font-medium text-ink placeholder:text-ink-muted/65 focus:bg-marigold-soft/35 focus:outline-none"
                 />
 
-                <div className="mt-3">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                    Or tap a quick confession:
+                <div className="mt-4">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                    Standard Declarations (tap to fill):
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {CONFESSION_CHIPS.map((chip) => (
@@ -909,7 +961,7 @@ export function NaughtyAuditApp() {
                           if (soundOn) playTactileCue("tap");
                           setConfession(chip);
                         }}
-                        className="rounded-xl border border-stone-border bg-paper px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-sand cursor-pointer"
+                        className="border-2 border-ink bg-sand/70 px-3 py-1.5 text-left text-xs font-semibold text-ink transition-colors hover:bg-marigold-soft cursor-pointer"
                       >
                         {chip}
                       </button>
@@ -926,199 +978,198 @@ export function NaughtyAuditApp() {
                     onClick={() => void submitAudit()}
                     className="flex-1"
                   >
-                    <Sparkles className="h-4 w-4" />
-                    {submitting ? "Stamping Verdict..." : "Stamp My Verdict & Rank Me"}
+                    {submitting
+                      ? "Stamping File..."
+                      : "Stamp Verdict & Post to Room"}
                   </Pressable>
                 </div>
-              </div>
-            </motion.div>
-          )}
+              </motion.div>
+            )}
 
-          {/* STAGE 4: VERDICT + LIVE LEADERBOARD */}
-          {stage === "verdict" && myLiveEntry && myRanks && (
-            <motion.div
-              key="stage-verdict"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={SPRINGS.gentle}
-              className="space-y-8"
-            >
-              {/* Verdict Stamp Hero Card */}
-              <div className="relative overflow-hidden rounded-3xl border-2 border-stone-border border-b-4 bg-surface p-6 sm:p-8">
-                <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex items-start gap-4">
-                    <SantaSprout
-                      mood={myRanks.score >= 53 ? "oops" : "celebrate"}
+            {/* STAGE 4: STAMPED VERDICT + LIVE MANIFEST */}
+            {stage === "verdict" && myLiveEntry && myRanks && (
+              <motion.div
+                key="stage-verdict"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={SPRINGS.gentle}
+              >
+                <div className="p-5 sm:p-7">
+                  <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+                    <div className="flex min-w-0 items-start gap-4">
+                      <SantaSprout
+                        mood={myRanks.score >= 53 ? "oops" : "celebrate"}
+                      />
+                      <div className="min-w-0">
+                        {/* Real rough.py rubber verdict stamp slamming down */}
+                        <motion.div
+                          initial={{ scale: 1.35, rotate: -10, opacity: 0 }}
+                          animate={{ scale: 1, rotate: -3, opacity: 1 }}
+                          transition={SPRINGS.bouncy}
+                          className="inline-block"
+                        >
+                          <VerdictStampSvg
+                            stamp={myRanks.verdict.stamp}
+                            sublabel={`SCORE ${myRanks.score}/100 · ROOM ${roomCode}`}
+                            tone={myRanks.verdict.tone}
+                          />
+                        </motion.div>
+
+                        <h1 className="mt-2 font-display text-3xl font-bold uppercase tracking-tight text-ink sm:text-4xl">
+                          {myLiveEntry.avatar_emoji} {myLiveEntry.display_name}:{" "}
+                          {myRanks.verdict.title}
+                        </h1>
+                        <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-muted">
+                          {myRanks.verdict.subtitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Crisp Tabular Rank Boxes */}
+                    <div className="grid shrink-0 grid-cols-2 gap-2.5 md:w-[220px]">
+                      <div className="border-2 border-ink bg-cranberry-soft p-3 text-center">
+                        <div className="font-mono text-[10px] font-bold uppercase text-ink-muted">
+                          Guilty Rank
+                        </div>
+                        <div className="mt-0.5 font-display text-3xl font-bold tabular-nums text-ink">
+                          #{myRanks.naughtyRank}
+                        </div>
+                        <div className="font-mono text-[10px] text-ink-muted">
+                          OF {myRanks.total}
+                        </div>
+                      </div>
+                      <div className="border-2 border-ink bg-emerald-soft p-3 text-center">
+                        <div className="font-mono text-[10px] font-bold uppercase text-ink-muted">
+                          Clean Rank
+                        </div>
+                        <div className="mt-0.5 font-display text-3xl font-bold tabular-nums text-ink">
+                          #{myRanks.niceRank}
+                        </div>
+                        <div className="font-mono text-[10px] text-ink-muted">
+                          OF {myRanks.total}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Live Score Meter */}
+                  <div className="mt-6 border-t-2 border-ink/25 pt-5">
+                    <TactileProgressBar
+                      progress={myRanks.score / 100}
+                      label={`LIVE SCORE (${myLiveEntry.vouch_count} VOUCHES · ${myLiveEntry.snitch_count} SNITCHES)`}
+                      tone={
+                        myRanks.score >= 75
+                          ? "cranberry"
+                          : myRanks.score >= 50
+                            ? "coral"
+                            : myRanks.score >= 25
+                              ? "marigold"
+                              : "emerald"
+                      }
                     />
-                    <div>
-                      <motion.span
-                        initial={{ scale: 1.5, rotate: -10, opacity: 0 }}
-                        animate={{ scale: 1, rotate: -3, opacity: 1 }}
-                        transition={SPRINGS.bouncy}
-                        className={cn(
-                          "inline-block rounded-xl border-2 px-3 py-1 font-mono text-xs font-extrabold uppercase tracking-wider",
-                          myRanks.verdict.tone === "emerald" &&
-                            "border-emerald-lip bg-emerald-soft text-ink",
-                          myRanks.verdict.tone === "marigold" &&
-                            "border-marigold-lip bg-marigold-soft text-ink",
-                          myRanks.verdict.tone === "coral" &&
-                            "border-coral-lip bg-coral-soft text-ink",
-                          myRanks.verdict.tone === "ink" &&
-                            "border-cranberry-lip bg-cranberry text-on-accent"
-                        )}
-                      >
-                        {myRanks.verdict.stamp}
-                      </motion.span>
-
-                      <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                        {myLiveEntry.avatar_emoji} {myLiveEntry.display_name}:{" "}
-                        {myRanks.verdict.title}
-                      </h1>
-                      <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-muted">
-                        {myRanks.verdict.subtitle}
-                      </p>
-                    </div>
                   </div>
 
-                  {/* Big Live Rank Readout */}
-                  <div className="grid grid-cols-2 gap-2.5 sm:min-w-[220px]">
-                    <div className="rounded-2xl border-2 border-cranberry bg-cranberry-soft/65 p-3 text-center">
-                      <div className="font-mono text-[10px] font-bold uppercase text-ink-muted">
-                        Naughty Rank
-                      </div>
-                      <div className="mt-0.5 font-display text-3xl font-extrabold tabular-nums text-ink">
-                        #{myRanks.naughtyRank}
-                      </div>
-                      <div className="font-mono text-[10px] text-ink-muted">
-                        of {myRanks.total}
-                      </div>
-                    </div>
-                    <div className="rounded-2xl border-2 border-emerald bg-emerald-soft/65 p-3 text-center">
-                      <div className="font-mono text-[10px] font-bold uppercase text-ink-muted">
-                        Nice Rank
-                      </div>
-                      <div className="mt-0.5 font-display text-3xl font-extrabold tabular-nums text-ink">
-                        #{myRanks.niceRank}
-                      </div>
-                      <div className="font-mono text-[10px] text-ink-muted">
-                        of {myRanks.total}
-                      </div>
-                    </div>
+                  {/* Share & Retake Controls */}
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <Pressable
+                      variant="ink"
+                      size="md"
+                      sound={soundOn}
+                      onClick={copyShareCard}
+                    >
+                      {copiedCard ? (
+                        <>
+                          <Check className="h-4 w-4 text-marigold" />
+                          Copied Roast Card
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-4 w-4" />
+                          Copy Roast Card
+                        </>
+                      )}
+                    </Pressable>
+                    <Pressable
+                      variant="paper"
+                      size="md"
+                      sound={soundOn}
+                      onClick={() => {
+                        setStage("intro");
+                        setMood("idle");
+                      }}
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      Pass Phone / New File
+                    </Pressable>
                   </div>
                 </div>
 
-                {/* Live Score Bar */}
-                <div className="mt-6">
-                  <TactileProgressBar
-                    progress={myRanks.score / 100}
-                    label={`Live Naughty Score (${myLiveEntry.vouch_count} vouches · ${myLiveEntry.snitch_count} snitches)`}
-                    tone={
-                      myRanks.score >= 75
-                        ? "cranberry"
-                        : myRanks.score >= 50
-                          ? "coral"
-                          : myRanks.score >= 25
-                            ? "marigold"
-                            : "emerald"
-                    }
-                  />
-                </div>
+                {/* Live Manifest directly below */}
+                <NaughtyLeaderboard
+                  roomCode={roomCode}
+                  entries={entries}
+                  myEntryId={myEntryId}
+                  myVotes={myVotes}
+                  pendingVoteId={pendingVoteId}
+                  soundOn={soundOn}
+                  onVote={handleVote}
+                  onTakeAudit={() => setStage("intro")}
+                />
+              </motion.div>
+            )}
 
-                {/* Share & Retake Actions */}
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Pressable
-                    variant="emerald"
-                    size="md"
-                    sound={soundOn}
-                    onClick={copyShareCard}
-                  >
-                    {copiedCard ? (
-                      <>
-                        <Check className="h-4 w-4" />
-                        Copied Roast Card!
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-4 w-4" />
-                        Copy Group-Chat Verdict
-                      </>
-                    )}
-                  </Pressable>
+            {/* STAGE 5: STANDALONE MANIFEST VIEW */}
+            {stage === "leaderboard" && (
+              <motion.div
+                key="stage-leaderboard"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={SPRINGS.gentle}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-sand/50 px-4 py-3 sm:px-6">
                   <Pressable
                     variant="paper"
-                    size="md"
+                    size="sm"
+                    sound={soundOn}
+                    onClick={() => setStage(myLiveEntry ? "verdict" : "intro")}
+                  >
+                    ← {myLiveEntry ? "Back to My Verdict" : "Back to Intake"}
+                  </Pressable>
+                  <Pressable
+                    variant="cranberry"
+                    size="sm"
                     sound={soundOn}
                     onClick={() => {
                       setStage("intro");
                       setMood("idle");
                     }}
                   >
-                    <RotateCcw className="h-4 w-4" />
-                    Take Again / Pass Phone
+                    + File Another Friend
                   </Pressable>
                 </div>
-              </div>
 
-              {/* Full Live Naughty & Nice Leaderboard */}
-              <NaughtyLeaderboard
-                roomCode={roomCode}
-                entries={entries}
-                myEntryId={myEntryId}
-                myVotes={myVotes}
-                pendingVoteId={pendingVoteId}
-                soundOn={soundOn}
-                onVote={handleVote}
-                onTakeAudit={() => setStage("intro")}
-              />
-            </motion.div>
-          )}
+                <NaughtyLeaderboard
+                  roomCode={roomCode}
+                  entries={entries}
+                  myEntryId={myEntryId}
+                  myVotes={myVotes}
+                  pendingVoteId={pendingVoteId}
+                  soundOn={soundOn}
+                  onVote={handleVote}
+                  onTakeAudit={() => setStage("intro")}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {/* STANDALONE LEADERBOARD VIEW */}
-          {stage === "leaderboard" && (
-            <motion.div
-              key="stage-leaderboard"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={SPRINGS.gentle}
-              className="space-y-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <Pressable
-                  variant="paper"
-                  size="sm"
-                  sound={soundOn}
-                  onClick={() => setStage(myLiveEntry ? "verdict" : "intro")}
-                >
-                  ← {myLiveEntry ? "Back to My Verdict" : "Take the Audit"}
-                </Pressable>
-                <Pressable
-                  variant="cranberry"
-                  size="sm"
-                  sound={soundOn}
-                  onClick={() => {
-                    setStage("intro");
-                    setMood("idle");
-                  }}
-                >
-                  + Add Another Friend
-                </Pressable>
-              </div>
-
-              <NaughtyLeaderboard
-                roomCode={roomCode}
-                entries={entries}
-                myEntryId={myEntryId}
-                myVotes={myVotes}
-                pendingVoteId={pendingVoteId}
-                soundOn={soundOn}
-                onVote={handleVote}
-                onTakeAudit={() => setStage("intro")}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+          {/* BOTTOM SCREEN-PRINT REGISTRATION STRIP */}
+          <footer className="halftone-strip flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink bg-sand/75 px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-widest text-ink-muted sm:px-6">
+            <span>NORTH POLE TERMINAL 12 · EXP/ANTI-ALGORITHM</span>
+            <span>SCREEN PRINT · ROUGH.PY STAMPS · LIVE SUPABASE</span>
+          </footer>
+        </div>
       </main>
     </div>
   );

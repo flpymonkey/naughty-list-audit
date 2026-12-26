@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { SPRINGS } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { AUDITOR_ROUGH_PATHS } from "./rough-stamps";
 
 export type SantaMood = "idle" | "thinking" | "celebrate" | "oops";
 
@@ -12,235 +13,230 @@ interface SantaSproutProps {
 }
 
 /**
- * Festive holiday Sprout mascot wearing a tilted cranberry Santa hat.
- * Reacts with spring physics to innocent vs. chaotic confessions.
+ * Screen-printed After-Hours Customs Inspector stamp mascot.
+ * Outer block frame, cap, brim, pom-pom, and body paths were perturbed via
+ * real Anti-Algorithm rough.py (--amount 1.15 --seed 1226); reactive eyes/brows
+ * stay crisp and animate with calibrated spring physics.
  */
 export function SantaSprout({ mood, className }: SantaSproutProps) {
   const bodyVariants = {
     idle: { y: 0, rotate: 0, scale: 1 },
-    thinking: { y: -2, rotate: -5, scale: 1.02 },
-    celebrate: { y: -10, rotate: [0, -7, 7, 0], scale: 1.08 },
-    oops: { x: [0, -7, 7, -4, 4, 0], rotate: 5, scale: 0.96 },
+    thinking: { y: -1, rotate: -3, scale: 1.02 },
+    celebrate: { y: -7, rotate: [0, -5, 5, 0], scale: 1.06 },
+    oops: { x: [0, -6, 6, -3, 3, 0], rotate: 4, scale: 0.97 },
   };
 
-  const badgeTone = {
-    idle: "bg-sand/80 border-stone-border",
-    thinking: "bg-marigold-soft border-marigold",
-    celebrate: "bg-emerald-soft border-emerald",
-    oops: "bg-cranberry-soft border-cranberry",
+  const stampPaperTone = {
+    idle: "bg-sand",
+    thinking: "bg-marigold-soft",
+    celebrate: "bg-emerald-soft",
+    oops: "bg-cranberry-soft",
   }[mood];
 
   return (
     <div
       className={cn(
-        "relative flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border-2 border-b-4 transition-colors sm:h-28 sm:w-28",
-        badgeTone,
+        "relative flex h-24 w-24 shrink-0 items-center justify-center border-2 border-ink transition-colors docket-shadow-sm sm:h-28 sm:w-28",
+        stampPaperTone,
         className
       )}
-      aria-label={`Santa Sprout mood: ${mood}`}
+      aria-label={`Terminal 12 Inspector mood: ${mood}`}
     >
       <AnimatePresence>
         {mood === "celebrate" && (
-          <>
-            <motion.span
-              key="spark-1"
-              initial={{ opacity: 0, scale: 0, x: 0, y: 0 }}
-              animate={{ opacity: 1, scale: 1, x: -34, y: -28 }}
-              exit={{ opacity: 0, scale: 0 }}
-              transition={SPRINGS.bouncy}
-              className="pointer-events-none absolute h-3 w-3 rounded-full bg-marigold"
-            />
-            <motion.span
-              key="spark-2"
-              initial={{ opacity: 0, scale: 0, x: 0, y: 0 }}
-              animate={{ opacity: 1, scale: 1, x: 36, y: -24 }}
-              exit={{ opacity: 0, scale: 0 }}
-              transition={{ ...SPRINGS.bouncy, delay: 0.04 }}
-              className="pointer-events-none absolute h-2.5 w-2.5 rotate-45 rounded-xs bg-cranberry"
-            />
-            <motion.span
-              key="spark-3"
-              initial={{ opacity: 0, scale: 0, x: 0, y: 0 }}
-              animate={{ opacity: 1, scale: 1, x: 32, y: 24 }}
-              exit={{ opacity: 0, scale: 0 }}
-              transition={{ ...SPRINGS.bouncy, delay: 0.08 }}
-              className="pointer-events-none absolute h-2.5 w-2.5 rounded-full bg-emerald"
-            />
-          </>
+          <motion.span
+            key="cleared-tag"
+            initial={{ opacity: 0, scale: 0.7, rotate: -14 }}
+            animate={{ opacity: 1, scale: 1, rotate: -8 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={SPRINGS.bouncy}
+            className="pointer-events-none absolute -right-3 -top-3 border-2 border-ink bg-emerald px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-on-accent"
+          >
+            OK
+          </motion.span>
         )}
         {mood === "oops" && (
           <motion.span
-            key="sweat"
+            key="flagged-tag"
             initial={{ opacity: 0, y: -6, scale: 0.6 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: 6 }}
             exit={{ opacity: 0, y: 4 }}
             transition={SPRINGS.snappy}
-            className="pointer-events-none absolute -right-2 -top-2 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-cranberry-lip bg-cranberry text-xs font-bold text-on-accent"
+            className="pointer-events-none absolute -right-3 -top-3 border-2 border-ink bg-cranberry px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-on-accent"
           >
-            !
+            FLAG
           </motion.span>
         )}
       </AnimatePresence>
 
       <motion.svg
-        viewBox="0 0 104 104"
-        className="h-20 w-20 overflow-visible sm:h-24 sm:w-24"
+        viewBox="0 0 116 116"
+        className="h-22 w-22 overflow-visible sm:h-25 sm:w-25"
         animate={bodyVariants[mood]}
         transition={
           mood === "celebrate" || mood === "oops"
-            ? { duration: 0.45, ease: "easeOut" }
+            ? { duration: 0.42, ease: "easeOut" }
             : SPRINGS.bouncy
         }
       >
-        {/* Tilted cranberry Santa hat */}
+        {/* Hand-jittered outer woodblock frame (rough.py) */}
+        <path
+          d={AUDITOR_ROUGH_PATHS.frame}
+          fill="none"
+          stroke="var(--ink)"
+          strokeWidth="2.4"
+        />
+
+        {/* Tilted chili-red screen-print Santa cap (rough.py) */}
         <motion.g
           animate={{
-            rotate: mood === "celebrate" ? -10 : mood === "oops" ? 12 : -4,
-            y: mood === "celebrate" ? -3 : 0,
+            rotate: mood === "celebrate" ? -9 : mood === "oops" ? 10 : -3,
+            y: mood === "celebrate" ? -2 : 0,
           }}
-          style={{ originX: "52px", originY: "32px" }}
+          style={{ originX: "54px", originY: "38px" }}
           transition={SPRINGS.bouncy}
         >
           <path
-            d="M28 32 C34 10, 62 6, 78 22 C70 24, 66 28, 68 32 Z"
+            d={AUDITOR_ROUGH_PATHS.hatCrown}
             fill="var(--cranberry)"
-            stroke="#1C1917"
-            strokeWidth="3.2"
+            stroke="var(--ink)"
+            strokeWidth="3"
             strokeLinejoin="round"
           />
-          {/* White hat brim */}
-          <rect
-            x="24"
-            y="28"
-            width="50"
-            height="10"
-            rx="5"
-            fill="#FAF7F2"
-            stroke="#1C1917"
-            strokeWidth="3"
+          <path
+            d={AUDITOR_ROUGH_PATHS.hatBrim}
+            fill="var(--surface)"
+            stroke="var(--ink)"
+            strokeWidth="2.8"
           />
-          {/* Bouncy white pom-pom */}
-          <circle
-            cx="81"
-            cy="22"
-            r="6.5"
-            fill="#FAF7F2"
-            stroke="#1C1917"
-            strokeWidth="3"
+          <path
+            d={AUDITOR_ROUGH_PATHS.pomPom}
+            fill="var(--surface)"
+            stroke="var(--ink)"
+            strokeWidth="2.8"
           />
         </motion.g>
 
-        {/* Snowy marshmallow pebble body */}
-        <rect
-          x="20"
-          y="34"
-          width="60"
-          height="54"
-          rx="24"
-          fill="#FAF7F2"
-          stroke="#1C1917"
-          strokeWidth="3.5"
+        {/* Screen-printed inspector head & coat collar (rough.py) */}
+        <path
+          d={AUDITOR_ROUGH_PATHS.body}
+          fill="var(--surface)"
+          stroke="var(--ink)"
+          strokeWidth="3.2"
+        />
+        <path
+          d={AUDITOR_ROUGH_PATHS.collarRule}
+          fill="none"
+          stroke="var(--ink)"
+          strokeWidth="2.2"
         />
 
-        {/* Rosy cheeks */}
-        <circle cx="33" cy="64" r="4.8" fill="#F8C4B4" />
-        <circle cx="67" cy="64" r="4.8" fill="#F8C4B4" />
+        {/* Ink-stamped cheek dots */}
+        <circle cx="36" cy="70" r="3.6" fill="var(--coral)" opacity="0.55" />
+        <circle cx="72" cy="70" r="3.6" fill="var(--coral)" opacity="0.55" />
 
-        {/* Eyes */}
-        {mood === "celebrate" ? (
-          <>
-            <path
-              d="M34 56 Q39 50 44 56"
-              fill="none"
-              stroke="#1C1917"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M56 56 Q61 50 66 56"
-              fill="none"
-              stroke="#1C1917"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-            />
-          </>
-        ) : (
-          <>
-            <motion.circle
-              cx={mood === "thinking" ? 41 : 39}
-              cy={mood === "thinking" ? 54 : 56}
-              r={mood === "oops" ? 4.8 : 4}
-              fill="#1C1917"
-              animate={{ scaleY: [1, 1, 0.15, 1] }}
-              transition={{
-                duration: 3.4,
-                repeat: Infinity,
-                times: [0, 0.92, 0.96, 1],
-              }}
-            />
-            <motion.circle
-              cx={mood === "thinking" ? 63 : 61}
-              cy={mood === "thinking" ? 54 : 56}
-              r={mood === "oops" ? 4.8 : 4}
-              fill="#1C1917"
-              animate={{ scaleY: [1, 1, 0.15, 1] }}
-              transition={{
-                duration: 3.4,
-                repeat: Infinity,
-                times: [0, 0.92, 0.96, 1],
-              }}
-            />
-            {/* Raised judgmental brow when thinking */}
-            {mood === "thinking" && (
+        {/* Reactive eyes & deadpan brows (kept crisp, data-rough="off") */}
+        <g data-rough="off">
+          {mood === "celebrate" ? (
+            <>
               <path
-                d="M56 47 L67 45"
-                stroke="#1C1917"
-                strokeWidth="3"
+                d="M38 62 Q43 56 48 62"
+                fill="none"
+                stroke="var(--ink)"
+                strokeWidth="3.2"
                 strokeLinecap="round"
               />
-            )}
-          </>
-        )}
+              <path
+                d="M60 62 Q65 56 70 62"
+                fill="none"
+                stroke="var(--ink)"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+            </>
+          ) : (
+            <>
+              <motion.circle
+                cx={mood === "thinking" ? 45 : 43}
+                cy={mood === "thinking" ? 61 : 63}
+                r={mood === "oops" ? 4.5 : 3.8}
+                fill="var(--ink)"
+                animate={{ scaleY: [1, 1, 0.15, 1] }}
+                transition={{
+                  duration: 3.6,
+                  repeat: Infinity,
+                  times: [0, 0.92, 0.96, 1],
+                }}
+              />
+              <motion.circle
+                cx={mood === "thinking" ? 67 : 65}
+                cy={mood === "thinking" ? 61 : 63}
+                r={mood === "oops" ? 4.5 : 3.8}
+                fill="var(--ink)"
+                animate={{ scaleY: [1, 1, 0.15, 1] }}
+                transition={{
+                  duration: 3.6,
+                  repeat: Infinity,
+                  times: [0, 0.92, 0.96, 1],
+                }}
+              />
+              {/* Deadpan customs-inspector flat brow */}
+              <path
+                d={
+                  mood === "thinking"
+                    ? "M37 54 L49 55 M59 53 L71 50"
+                    : mood === "oops"
+                      ? "M37 53 L48 56 M60 56 L71 53"
+                      : "M37 55 L48 55 M60 55 L71 55"
+                }
+                stroke="var(--ink)"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+              />
+            </>
+          )}
 
-        {/* Mouth */}
-        {mood === "celebrate" && (
-          <path
-            d="M42 66 Q50 76 58 66"
-            fill="#C7F0D8"
-            stroke="#1C1917"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
-        )}
-        {mood === "idle" && (
-          <path
-            d="M44 67 Q50 72 56 67"
-            fill="none"
-            stroke="#1C1917"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
-        )}
-        {mood === "thinking" && (
-          <path
-            d="M44 69 L56 67"
-            fill="none"
-            stroke="#1C1917"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-        )}
-        {mood === "oops" && (
-          <ellipse
-            cx="50"
-            cy="70"
-            rx="5.5"
-            ry="6.5"
-            fill="#F4C7C3"
-            stroke="#1C1917"
-            strokeWidth="3.2"
-          />
-        )}
+          {/* Mouth */}
+          {mood === "celebrate" && (
+            <path
+              d="M46 73 Q54 81 62 73"
+              fill="var(--emerald-soft)"
+              stroke="var(--ink)"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          )}
+          {mood === "idle" && (
+            <path
+              d="M48 75 L60 75"
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          )}
+          {mood === "thinking" && (
+            <path
+              d="M47 76 L61 73"
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          )}
+          {mood === "oops" && (
+            <rect
+              x="48"
+              y="70"
+              width="12"
+              height="9"
+              rx="4"
+              fill="var(--cranberry-soft)"
+              stroke="var(--ink)"
+              strokeWidth="2.8"
+            />
+          )}
+        </g>
       </motion.svg>
     </div>
   );

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-interface Flake {
+interface InkFleck {
   id: number;
   leftPct: number;
   sizePx: number;
@@ -8,33 +8,29 @@ interface Flake {
   durationSec: number;
   delaySec: number;
   driftPx: number;
-  blurPx: number;
   restYPct: number;
 }
 
-// Deterministic pseudo-random snow distribution (zero SSR hydration mismatch)
-const FLAKES: Flake[] = Array.from({ length: 44 }, (_, i) => {
-  const seed = (i * 37 + 13) % 100;
-  const seed2 = (i * 61 + 29) % 100;
-  const seed3 = (i * 19 + 7) % 100;
-  const isForeground = i % 5 === 0;
-
+// Deterministic sparse screen-print ink specks in outer margins (zero blur, zero hydration mismatch)
+const FLECKS: InkFleck[] = Array.from({ length: 18 }, (_, i) => {
+  const onLeft = i % 2 === 0;
+  const seed = (i * 37 + 11) % 100;
+  const seed2 = (i * 53 + 23) % 100;
   return {
     id: i,
-    leftPct: ((i * 23.7 + seed * 0.41) % 98) + 1,
-    sizePx: isForeground ? 4.5 + (seed % 3) * 0.8 : 2 + (seed % 3) * 0.75,
-    opacity: isForeground ? 0.52 + (seed2 % 28) / 100 : 0.22 + (seed2 % 30) / 100,
-    durationSec: isForeground ? 10 + (seed3 % 6) : 14 + (seed3 % 11),
-    delaySec: -((seed2 / 100) * 20),
-    driftPx: (i % 2 === 0 ? 1 : -1) * (10 + (seed % 22)),
-    blurPx: isForeground ? 0.6 : 0,
-    restYPct: 6 + ((i * 17) % 86),
+    leftPct: onLeft ? 1 + (seed % 11) : 88 + (seed % 11),
+    sizePx: 2 + (i % 3),
+    opacity: 0.16 + (seed2 % 18) / 100,
+    durationSec: 18 + (seed % 14),
+    delaySec: -((seed2 / 100) * 24),
+    driftPx: (onLeft ? 1 : -1) * (6 + (seed % 10)),
+    restYPct: 8 + ((i * 19) % 82),
   };
 });
 
 /**
- * Lightweight, GPU-accelerated ambient snowfall layer.
- * Uses pure CSS transforms and respects prefers-reduced-motion.
+ * Replaced generic midnight white snowdots with sparse screen-print registration
+ * corner marks and faint margin ink flecks. Respects prefers-reduced-motion.
  */
 export function Snowfall() {
   return (
@@ -42,21 +38,26 @@ export function Snowfall() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
     >
-      {FLAKES.map((flake) => (
+      {/* Screen-print corner crop marks */}
+      <span className="fixed left-3 top-3 hidden h-5 w-5 border-l-2 border-t-2 border-ink/35 lg:block" />
+      <span className="fixed right-3 top-3 hidden h-5 w-5 border-r-2 border-t-2 border-ink/35 lg:block" />
+      <span className="fixed bottom-3 left-3 hidden h-5 w-5 border-b-2 border-l-2 border-ink/35 lg:block" />
+      <span className="fixed bottom-3 right-3 hidden h-5 w-5 border-b-2 border-r-2 border-ink/35 lg:block" />
+
+      {FLECKS.map((fleck) => (
         <span
-          key={flake.id}
-          className="snowflake"
+          key={fleck.id}
+          className="ink-fleck"
           style={
             {
-              left: `${flake.leftPct.toFixed(2)}%`,
-              width: `${flake.sizePx.toFixed(1)}px`,
-              height: `${flake.sizePx.toFixed(1)}px`,
-              opacity: flake.opacity,
-              filter: flake.blurPx ? `blur(${flake.blurPx}px)` : undefined,
-              animationDuration: `${flake.durationSec}s`,
-              animationDelay: `${flake.delaySec.toFixed(2)}s`,
-              "--snow-drift": `${flake.driftPx}px`,
-              "--snow-rest-y": `${flake.restYPct}vh`,
+              left: `${fleck.leftPct.toFixed(1)}%`,
+              width: `${fleck.sizePx}px`,
+              height: `${fleck.sizePx}px`,
+              opacity: fleck.opacity,
+              animationDuration: `${fleck.durationSec}s`,
+              animationDelay: `${fleck.delaySec.toFixed(2)}s`,
+              "--fleck-drift": `${fleck.driftPx}px`,
+              "--fleck-rest-y": `${fleck.restYPct}vh`,
             } as CSSProperties
           }
         />
