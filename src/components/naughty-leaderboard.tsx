@@ -36,8 +36,8 @@ interface NaughtyLeaderboardProps {
 }
 
 const SORT_TABS: { id: LeaderboardSort; label: string }[] = [
-  { id: "naughty", label: "Most Guilty" },
-  { id: "nice", label: "Least Guilty" },
+  { id: "naughty", label: "🔥 Naughty List" },
+  { id: "nice", label: "😇 Nice List" },
 ];
 
 export function NaughtyLeaderboard({
@@ -123,8 +123,8 @@ export function NaughtyLeaderboard({
             </div>
             <h2 className="mt-2 font-display text-2xl font-bold uppercase tracking-tight text-ink sm:text-3xl">
               {sortBy === "naughty"
-                ? "Room Manifest — Most Guilty"
-                : "Room Manifest — Least Guilty"}
+                ? "2026 Naughty List Rankings"
+                : "2026 Nice List Rankings"}
             </h2>
           </div>
 
@@ -292,8 +292,8 @@ export function NaughtyLeaderboard({
                         <div className="mb-1 flex items-center justify-between font-mono text-[11px] font-bold uppercase tabular-nums">
                           <span className="text-ink-muted">
                             {sortBy === "naughty"
-                              ? `RANK #${rank} GUILTY`
-                              : `RANK #${rank} CLEAN`}
+                              ? `#${rank} Most Naughty`
+                              : `#${rank} Most Innocent`}
                           </span>
                           <span className="text-ink">
                             {entry.effectiveScore} / 100
