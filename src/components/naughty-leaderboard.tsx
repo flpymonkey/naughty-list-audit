@@ -269,7 +269,7 @@ export function NaughtyLeaderboard({
                               "bg-cranberry text-on-accent"
                           )}
                         >
-                          {entry.verdict.stamp}
+                          {entry.verdict.emoji} {entry.verdict.title}
                         </span>
                       </div>
 
